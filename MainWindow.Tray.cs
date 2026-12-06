@@ -15,7 +15,11 @@ public partial class MainWindow
         _tray.Activated += ShowFromTray;
     }
 
-    void InvalidateTray() => _tray?.Invalidate();
+    void InvalidateTray()
+    {
+        _tray?.Invalidate();
+        Dispatcher.UIThread.Post(() => CameraLiveDot.IsVisible = CameraRunning);
+    }
 
     void DisposeTray()
     {
@@ -74,14 +78,14 @@ public partial class MainWindow
                 Checked: AirRunning && !_airAudioOnly, Enabled: Tools.UxPlay != null, Shortcut: HotkeyText(HotkeyActions.ToggleAirPlay)),
             new("iPhone / iPad audio only (no video)", () => ToggleAirPlay(audioOnly: true),
                 Checked: AirRunning && _airAudioOnly, Enabled: Tools.UxPlay != null, Shortcut: HotkeyText(HotkeyActions.ToggleAirAudio)),
-            new("Phone camera…", OpenCamera,
-                Checked: _camera?.IsRunning == true, Shortcut: HotkeyText(HotkeyActions.ToggleCamera)),
+            new("Phone camera", OpenCamera,
+                Checked: CameraRunning, Shortcut: HotkeyText(HotkeyActions.ToggleCamera)),
             new("Android screenshot", () => _ = TakeScreenshot(),
                 Enabled: online.Count > 0, Shortcut: HotkeyText(HotkeyActions.Screenshot)),
             new("Android tools", Enabled: online.Count > 0, Children: toolsChildren),
             TrayItem.Separator,
             new("Open output folder", OpenOutputFolder),
-            new("Settings", () => { ShowFromTray(); Tabs.SelectedItem = SettingsTab; }),
+            new("Settings", () => { ShowFromTray(); SelectSection("settings"); }),
             TrayItem.Separator,
             new("Restart", RestartApp),
             new("Exit", ExitApp),

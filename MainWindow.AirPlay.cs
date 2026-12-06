@@ -12,10 +12,10 @@ namespace MirrorHub;
 /// </summary>
 public partial class MainWindow
 {
-    static readonly IBrush Gray = Brushes.DimGray;
-    static readonly IBrush Orange = new SolidColorBrush(Color.FromRgb(0xB5, 0x6A, 0x00));
-    static readonly IBrush Green = new SolidColorBrush(Color.FromRgb(0x1E, 0x7B, 0x34));
-    static readonly IBrush Red = new SolidColorBrush(Color.FromRgb(0xC0, 0x1C, 0x28));
+    static readonly IBrush Gray = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0));
+    static readonly IBrush Orange = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
+    static readonly IBrush Green = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+    static readonly IBrush Red = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
 
     /// <summary>One running uxplay process.</summary>
     sealed class AirReceiver(int slot, string name)
@@ -56,6 +56,8 @@ public partial class MainWindow
     void UpdateAirStatus()
     {
         InvalidateTray();
+        AirLiveDot.IsVisible = AirRunning;
+        AirNamePill.Text = $"AirPlay: {_settings.AirPlayName}";
         if (_air.Count == 0)
         {
             if (_airFailedStatus != null) SetAirStatus(_airFailedStatus, Red);
@@ -103,6 +105,7 @@ public partial class MainWindow
         foreach (var (label, action) in actions)
         {
             var b = new Button { Content = label };
+            b.Classes.Add("Secondary");
             b.Click += (_, _) => action();
             AirProblemActions.Children.Add(b);
         }

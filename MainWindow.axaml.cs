@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -15,11 +16,24 @@ namespace MirrorHub;
 
 public sealed record DeviceItem(Device Device, bool Mirroring, bool AudioOnly, bool HasProfile)
 {
-    public string Label =>
-        $"{(AudioOnly ? "♪ " : Mirroring ? "▶ " : "")}{Device.Model}  ·  {(Device.IsWifi ? "Wi-Fi" : "USB")}" +
+    static readonly IBrush ActiveBrush = new SolidColorBrush(Color.FromRgb(0x2D, 0xD4, 0xBF));
+    static readonly IBrush ReadyBrush = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+    static readonly IBrush WarnBrush = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
+
+    public string TitleLine =>
+        Device.Model + (AudioOnly ? "  ·  Audio only" : Mirroring ? "  ·  Mirroring" : "");
+
+    public string SubLine =>
+        $"{(Device.IsWifi ? "Wi-Fi" : "USB")}" +
         (HasProfile ? "  ·  profile" : "") +
         (Device.State != "device" ? $"  ·  {Device.State}" : "") +
-        $"\n{Device.Serial}";
+        $"  ·  {Device.Serial}";
+
+    public IBrush StatusBrush =>
+        Device.State != "device" ? WarnBrush :
+        Mirroring ? ActiveBrush : ReadyBrush;
+
+    public string Label => $"{TitleLine} ({SubLine})";
 }
 
 public sealed record ProfileItem(string? Key, string Label);
@@ -40,7 +54,6 @@ public partial class MainWindow : Window
     List<Device> _devices = [];
     Dictionary<string, Device> _online = new();
     bool _refreshing, _firstRefresh = true, _exiting, _cleanedUp;
-    CameraWindow? _camera;
 
     public MainWindow()
     {
@@ -75,13 +88,17 @@ public partial class MainWindow : Window
         AirAdvancedHint.Text = Os.AirPlayAdvancedHint;
         SettingsPathHint.Text = $"Options apply immediately. Settings are stored in {Os.SettingsPathHint}.";
 
-        AndroidDropGrid.AddHandler(DragDrop.DragOverEvent, Android_DragOver);
-        AndroidDropGrid.AddHandler(DragDrop.DropEvent, Android_Drop);
+        AndroidSection.AddHandler(DragDrop.DragOverEvent, Android_DragOver);
+        AndroidSection.AddHandler(DragDrop.DropEvent, Android_Drop);
 
         DataContext = _settings;
         MinimizedModeBox.SelectedIndex = (int)_settings.MinimizedMode;
         BuildQualityChoices();
         RebuildProfiles(null);
+        InitCamera();
+        VersionLabel.Text = $"v{typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} · Open source";
+        UpdateAndroidSummary();
+        UpdateAirStatus();
 
         _hotkeys = Os.CreateHotkeys();
         BuildHotkeyEditors();
@@ -114,6 +131,7 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(async () =>
         {
             await RefreshDevices();
+            await RefreshCameraDevicesAsync();
             _poll.Start();
             if (Startup.HasArg(Startup.AirAudioArg)) await StartAirPlay(interactive: false, audioOnly: true);
             else if (_settings.AirPlayAutoStart || Startup.HasArg(Startup.AirPlayArg)) await StartAirPlay(interactive: false);
@@ -121,6 +139,107 @@ public partial class MainWindow : Window
             if (Program.PendingStartupCommand is { } cmdName && AppCommands.FindByName(cmdName) is { } cmd)
                 cmd.Execute(this);
         });
+    }
+
+    // ---------- section navigation & UI state ----------
+
+    static readonly Geometry ChevronRight = Geometry.Parse("M 3,2 L 8,6 L 3,10");
+    static readonly Geometry ChevronDown = Geometry.Parse("M 2,4 L 6,9 L 10,4");
+    static readonly IBrush DotMutedBrush = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0));
+    static readonly IBrush DotReadyBrush = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
+    static readonly IBrush DotWarnBrush = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
+    static readonly IBrush DotActiveBrush = new SolidColorBrush(Color.FromRgb(0x2D, 0xD4, 0xBF));
+
+    void SelectSection(string section)
+    {
+        AndroidSection.IsVisible = section == "android";
+        AirPlaySection.IsVisible = section == "airplay";
+        CameraSection.IsVisible = section == "camera";
+        SettingsSection.IsVisible = section == "settings";
+
+        AndroidTabBtn.Classes.Set("active", section == "android");
+        AirPlayTabBtn.Classes.Set("active", section == "airplay");
+        CameraTabBtn.Classes.Set("active", section == "camera");
+        SettingsTabBtn.Classes.Set("active", section == "settings");
+
+        if (section == "camera") _ = RefreshCameraDevicesAsync();
+    }
+
+    void AndroidTab_Click(object? sender, RoutedEventArgs e) => SelectSection("android");
+    void AirPlayTab_Click(object? sender, RoutedEventArgs e) => SelectSection("airplay");
+    void CameraTab_Click(object? sender, RoutedEventArgs e) => SelectSection("camera");
+    void SettingsTab_Click(object? sender, RoutedEventArgs e) => SelectSection("settings");
+
+    void ToggleLog_Click(object? sender, RoutedEventArgs e)
+    {
+        LogDrawer.IsVisible = !LogDrawer.IsVisible;
+        LogChevronPath.Data = LogDrawer.IsVisible ? ChevronDown : ChevronRight;
+        if (LogDrawer.IsVisible) LogAlertDot.IsVisible = false;
+    }
+
+    void ShowAndroidNotice(string msg)
+    {
+        AndroidNoticeText.Text = msg;
+        AndroidNoticeBanner.IsVisible = true;
+        if (!LogDrawer.IsVisible) LogAlertDot.IsVisible = true;
+    }
+
+    void HideAndroidNotice() => AndroidNoticeBanner.IsVisible = false;
+
+    void DismissAndroidNotice_Click(object? sender, RoutedEventArgs e) => HideAndroidNotice();
+
+    void UpdateAndroidSummary()
+    {
+        var onlineCount = _devices.Count(d => d.State == "device");
+        AndroidCountBadge.IsVisible = _devices.Count > 0;
+        AndroidCountText.Text = _devices.Count.ToString();
+
+        if (_devices.Count == 0)
+        {
+            AndroidEmptyCard.IsVisible = true;
+            AndroidReadyStage.IsVisible = false;
+            AndroidTitle.Text = "Connect your Android phone";
+            AndroidStatusText.Text = "No device connected";
+            AndroidStatusDot.Fill = DotMutedBrush;
+            return;
+        }
+
+        AndroidEmptyCard.IsVisible = false;
+        AndroidReadyStage.IsVisible = true;
+
+        var d = (DeviceList.SelectedItem as DeviceItem)?.Device ?? _devices[0];
+        AndroidTitle.Text = d.Model;
+
+        if (d.State != "device")
+        {
+            AndroidStatusText.Text = d.State == "unauthorized" ? "Accept prompt on phone" : d.State;
+            AndroidStatusDot.Fill = DotWarnBrush;
+            AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  Waiting for USB debugging authorization";
+            return;
+        }
+
+        var mirroring = IsMirroring(d);
+        var audioOnly = IsAudioOnly(d);
+        var audioText = CurrentMirrorOptions.Audio ? "PC Screen + Sound" : "PC Screen";
+
+        if (audioOnly)
+        {
+            AndroidStatusText.Text = "Audio only active";
+            AndroidStatusDot.Fill = DotActiveBrush;
+            AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  PC Audio Only";
+        }
+        else if (mirroring)
+        {
+            AndroidStatusText.Text = "Mirroring active";
+            AndroidStatusDot.Fill = DotActiveBrush;
+            AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  {audioText}";
+        }
+        else
+        {
+            AndroidStatusText.Text = onlineCount > 1 ? $"Ready ({onlineCount} connected)" : "Ready to start";
+            AndroidStatusDot.Fill = DotReadyBrush;
+            AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  {audioText}";
+        }
     }
 
     // ---------- window / startup ----------
@@ -239,7 +358,7 @@ public partial class MainWindow : Window
         try { _settings.Save(); } catch { }
         foreach (var s in _sessions.Values.ToList()) s.Stop();
         StopAllAir();
-        _camera?.Shutdown();
+        StopCamera();
         Adb.StopBundledServer();
         Os.KillChildren();
         DisposeTray();
@@ -265,6 +384,11 @@ public partial class MainWindow : Window
         LogBox.Text = next;
         LogBox.CaretIndex = next.Length;
         LogFile.Append(line);
+        if (!LogDrawer.IsVisible && (msg.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+                                     msg.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
+                                     msg.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
+                                     msg.Contains("could not", StringComparison.OrdinalIgnoreCase)))
+            LogAlertDot.IsVisible = true;
     });
 
     async void CopyLog()
@@ -290,14 +414,21 @@ public partial class MainWindow : Window
     {
         if (DeviceList.SelectedItem is DeviceItem { Device.State: "device" } item) return item.Device;
         var d = _devices.FirstOrDefault(x => x.State == "device");
-        if (d == null) Log("No Android device connected.");
+        if (d == null)
+        {
+            const string msg = "No Android device connected.";
+            Log(msg);
+            ShowAndroidNotice(msg);
+        }
         return d;
     }
 
     Device? Selected()
     {
         if (DeviceList.SelectedItem is DeviceItem item) return item.Device;
-        Log("Select a device.");
+        const string msg = "Select a device.";
+        Log(msg);
+        ShowAndroidNotice(msg);
         return null;
     }
 
@@ -341,6 +472,7 @@ public partial class MainWindow : Window
         CodecHint.Text = fallback == null ? "" :
             $"{name}: no hardware {Scrcpy.CodecLabel(codec)} encoder on this phone, so {Scrcpy.CodecLabel(fallback)} will be used.";
         CodecHint.IsVisible = fallback != null;
+        CodecHintBanner.IsVisible = CodecHint.IsVisible;
     }
 
     string? CachedHwId(string serial) => _hwIds.GetValueOrDefault(serial);
@@ -403,9 +535,14 @@ public partial class MainWindow : Window
                     CachedHwId(d.Serial) is { } hw && _settings.Profiles.ContainsKey(hw)))
                 .ToList();
             var current = DeviceList.ItemsSource as IEnumerable<DeviceItem> ?? [];
-            if (items.SequenceEqual(current)) return;   // avoid flicker / selection loss
+            if (items.SequenceEqual(current))
+            {
+                UpdateAndroidSummary();
+                return;   // avoid flicker / selection loss
+            }
             DeviceList.ItemsSource = items;
             DeviceList.SelectedItem = items.FirstOrDefault(i => i.Device.Serial == selected) ?? items.FirstOrDefault();
+            UpdateAndroidSummary();
             InvalidateTray();
         }
         finally { _refreshing = false; }
@@ -441,28 +578,34 @@ public partial class MainWindow : Window
         var key = hw != null && _settings.Profiles.ContainsKey(hw) ? hw : null;
         if ((ProfileBox.SelectedItem as ProfileItem)?.Key != key) RebuildProfiles(key);
         UpdateCodecHint();
+        UpdateAndroidSummary();
     }
 
     // ---------- mirroring ----------
 
     bool StartMirror(Device d, string? startApp = null, bool audioOnly = false)
     {
-        if (Tools.Scrcpy == null) { Log("scrcpy not found."); return false; }
+        if (Tools.Scrcpy == null) { const string m = "scrcpy not found."; Log(m); ShowAndroidNotice(m); return false; }
         if (d.State != "device")
         {
-            Log($"{d.Model}: state \"{d.State}\". Unlock the phone and accept the USB debugging prompt.");
+            var m = $"{d.Model}: state \"{d.State}\". Unlock the phone and accept the USB debugging prompt.";
+            Log(m);
+            ShowAndroidNotice(m);
             return false;
         }
         if (IsMirroring(d))
         {
-            Log(IsAudioOnly(d)
+            var m = IsAudioOnly(d)
                 ? $"{d.Model}: audio only is running. Stop it first to start screen mirroring (which also has sound)."
-                : $"{d.Model} is already being mirrored{(audioOnly ? " (with sound, if \"Phone sound on the PC\" is on)" : "")}.");
+                : $"{d.Model} is already being mirrored{(audioOnly ? " (with sound, if \"Phone sound on the PC\" is on)" : "")}.";
+            Log(m);
+            ShowAndroidNotice(m);
             return false;
         }
 
         try { _settings.Save(); } catch { }
         if (EffectiveOptions(d, audioOnly, log: true) is not { } options) return false;
+        HideAndroidNotice();
         var session = audioOnly ? Scrcpy.CreateAudioOnly(d, options) : Scrcpy.Create(d, options, _settings.OutputDir, startApp);
         session.Log += m => Log($"[{d.Model}] {m}");
         session.Restarting += n =>
@@ -505,8 +648,12 @@ public partial class MainWindow : Window
             if (audioOnly)
             {
                 if (log)
-                    Log($"{d.Model}: Android older than 13 can't play sound on both, and \"Also keep the sound on the phone\" " +
-                        "is on, so the sound stays on the device. Turn that option off to hear it on the PC.");
+                {
+                    var m = $"{d.Model}: Android older than 13 can't play sound on both, and \"Also keep the sound on the phone\" " +
+                            "is on, so the sound stays on the device. Turn that option off to hear it on the PC.";
+                    Log(m);
+                    ShowAndroidNotice(m);
+                }
                 return null;
             }
             options = options.Clone();
@@ -604,6 +751,7 @@ public partial class MainWindow : Window
         MirrorOptionsPanel.DataContext = _settings.OptionsFor(item.Key);
         ProfileNote.Text = item.Key != null ? $"These are the settings of the profile \"{_settings.Profiles[item.Key].Name}\"." : "";
         ProfileNote.IsVisible = item.Key != null;
+        ProfileNoteBanner.IsVisible = ProfileNote.IsVisible;
         UpdateQualityChoices();
     }
 
@@ -712,21 +860,13 @@ public partial class MainWindow : Window
 
     // ---------- camera ----------
 
-    CameraWindow Camera => _camera ??= new CameraWindow(_settings, Log,
-        (title, text) => Notify(_settings.Notify.FileSaved, title, text, OpenOutputFolder),
-        InvalidateTray);
-
-    public void ToggleCamera() => Camera.Toggle();
-
     void OpenCamera()
     {
-        var w = Camera;
-        w.Show();
-        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
-        w.Activate();
+        ShowFromTray();
+        SelectSection("camera");
     }
 
-    void OpenCamera_Click(object? sender, RoutedEventArgs e) => OpenCamera();
+    void OpenCamera_Click(object? sender, RoutedEventArgs e) => SelectSection("camera");
 
     // ---------- connection ----------
 
@@ -792,20 +932,31 @@ public partial class MainWindow : Window
         var status = new TextBlock
         {
             Text = "On the phone: Developer options → Wireless debugging → Pair device with QR code. PC and phone must be on the same Wi-Fi.",
-            TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
             MaxWidth = 320,
-            Margin = new Thickness(10),
+        };
+        var qrFrame = new Border
+        {
+            Background = Brushes.White,
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(12),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            Child = new Image { Source = image, Width = 296, Height = 296 },
         };
         var win = new Window
         {
             Title = "Pair with QR",
             Icon = Icon ?? DialogHelpers.LoadAppIcon(),
+            Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x20)),
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
-                Children = { new Image { Source = image, Width = 320, Height = 320, Margin = new Thickness(10) }, status },
+                Margin = new Thickness(18),
+                Spacing = 14,
+                Children = { qrFrame, status },
             },
         };
 
@@ -838,10 +989,10 @@ public partial class MainWindow : Window
     {
         var d = Selected();
         if (d == null) return;
-        if (d.IsWifi) { Log($"{d.Model} is already connected over Wi-Fi."); return; }
+        if (d.IsWifi) { var m = $"{d.Model} is already connected over Wi-Fi."; Log(m); ShowAndroidNotice(m); return; }
 
         var ip = await Adb.WifiIpAsync(d.Serial);
-        if (ip == null) { Log("Wi-Fi IP not found: is the phone connected to Wi-Fi?"); return; }
+        if (ip == null) { const string m = "Wi-Fi IP not found: is the phone connected to Wi-Fi?"; Log(m); ShowAndroidNotice(m); return; }
         Log((await Adb.RunAsync("-s", d.Serial, "tcpip", "5555")).Out);
         await Task.Delay(2000);
         Log((await Adb.RunAsync("connect", ip + ":5555")).Out);
@@ -853,7 +1004,7 @@ public partial class MainWindow : Window
     {
         var d = Selected();
         if (d == null) return;
-        if (!d.IsWifi) { Log("USB devices are disconnected by unplugging the cable."); return; }
+        if (!d.IsWifi) { const string m = "USB devices are disconnected by unplugging the cable."; Log(m); ShowAndroidNotice(m); return; }
         if (_sessions.TryGetValue(d.Serial, out var s)) s.Stop();
         Log((await Adb.RunAsync("disconnect", d.Serial)).Out);
         await RefreshDevices();

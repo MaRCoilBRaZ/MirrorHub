@@ -28,6 +28,7 @@ static class MessageDialog
         {
             Text = text,
             TextWrapping = TextWrapping.Wrap,
+            Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
             MaxWidth = 490,
         };
 
@@ -53,8 +54,10 @@ static class MessageDialog
 
         if (yesNo)
         {
-            var yes = new Button { Content = "Yes", IsDefault = true, MinWidth = 75, HorizontalContentAlignment = HorizontalAlignment.Center };
-            var no = new Button { Content = "No", IsCancel = true, MinWidth = 75, HorizontalContentAlignment = HorizontalAlignment.Center };
+            var yes = new Button { Content = "Yes", IsDefault = true, MinWidth = 90 };
+            yes.Classes.Add("DialogPrimary");
+            var no = new Button { Content = "No", IsCancel = true, MinWidth = 90 };
+            no.Classes.Add("Secondary");
             yes.Click += (_, _) => { result = true; win.Close(true); };
             no.Click += (_, _) => { result = false; win.Close(false); };
             buttons.Children.Add(yes);
@@ -62,7 +65,8 @@ static class MessageDialog
         }
         else
         {
-            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, MinWidth = 75, HorizontalContentAlignment = HorizontalAlignment.Center };
+            var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, MinWidth = 90 };
+            ok.Classes.Add("DialogPrimary");
             ok.Click += (_, _) => { result = true; win.Close(true); };
             buttons.Children.Add(ok);
         }
@@ -89,8 +93,9 @@ static class Prompt
 {
     public static async Task<string?> AskAsync(Window owner, string title, string label)
     {
-        var box = new TextBox { Margin = new Thickness(0, 6, 0, 10), MinWidth = 300 };
-        var ok = new Button { Content = "OK", IsDefault = true, Width = 80, HorizontalAlignment = HorizontalAlignment.Right, HorizontalContentAlignment = HorizontalAlignment.Center };
+        var box = new TextBox { Margin = new Thickness(0, 6, 0, 12), MinWidth = 320 };
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right };
+        ok.Classes.Add("DialogPrimary");
         var win = new Window
         {
             Title = title,
@@ -98,7 +103,7 @@ static class Prompt
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = new StackPanel { Margin = new Thickness(12), Children = { new TextBlock { Text = label }, box, ok } },
+            Content = new StackPanel { Margin = new Thickness(18), Children = { new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)) }, box, ok } },
         };
         ok.Click += (_, _) => win.Close(box.Text?.Trim() ?? "");
         win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; win.Close(null); } };
@@ -112,11 +117,13 @@ static class AppPicker
 {
     public static async Task<AndroidApp?> PickAsync(Window owner, Device device)
     {
-        var status = new TextBlock { Text = "Loading apps (this may take a few seconds)…", Margin = new Thickness(0, 0, 0, 6) };
-        var filter = new TextBox { Margin = new Thickness(0, 0, 0, 6), IsEnabled = false };
+        var status = new TextBlock { Text = "Loading apps (this may take a few seconds)…", Margin = new Thickness(0, 0, 0, 8), Foreground = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0)) };
+        var filter = new TextBox { Margin = new Thickness(0, 0, 0, 8), IsEnabled = false };
         var list = new ListBox { Height = 380 };
-        var ok = new Button { Content = "Launch", IsDefault = true, Width = 90, Margin = new Thickness(0, 8, 6, 0), HorizontalContentAlignment = HorizontalAlignment.Center };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, Width = 90, Margin = new Thickness(0, 8, 0, 0), HorizontalContentAlignment = HorizontalAlignment.Center };
+        var ok = new Button { Content = "Launch", IsDefault = true, MinWidth = 100, Margin = new Thickness(0, 10, 8, 0) };
+        ok.Classes.Add("DialogPrimary");
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 90, Margin = new Thickness(0, 10, 0, 0) };
+        cancel.Classes.Add("Secondary");
         var win = new Window
         {
             Title = $"Launch app on {device.Model}",
@@ -127,11 +134,11 @@ static class AppPicker
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Content = new StackPanel
             {
-                Margin = new Thickness(12),
+                Margin = new Thickness(18),
                 Children =
                 {
                     status,
-                    new TextBlock { Text = "Search:", Margin = new Thickness(0, 0, 0, 2) },
+                    new TextBlock { Text = "Search:", Margin = new Thickness(0, 0, 0, 4), Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)) },
                     filter,
                     list,
                     new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } },

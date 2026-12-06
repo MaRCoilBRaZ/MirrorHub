@@ -1,350 +1,697 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MirrorHub.MainWindow"
-        Title="MirrorHub" Icon="/app.ico" Height="740" Width="1020" MinWidth="840" MinHeight="600">
-    <Window.Styles>
-        <Style Selector="Button">
-            <Setter Property="Margin" Value="0,0,6,6"/>
-            <Setter Property="Padding" Value="10,4"/>
-        </Style>
-        <Style Selector="ComboBox">
-            <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        </Style>
-        <Style Selector="TextBox">
-            <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style Selector="CheckBox">
-            <Setter Property="Margin" Value="0,0,16,8"/>
-        </Style>
-        <Style Selector="TextBlock.Lbl">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,10,6"/>
-        </Style>
-        <Style Selector="TextBlock.Header">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-        </Style>
-        <Style Selector="TextBlock.SubHeader">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#555555"/>
-            <Setter Property="Margin" Value="0,10,0,6"/>
-        </Style>
-        <Style Selector="TextBlock.Hint">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="Gray"/>
-            <Setter Property="Margin" Value="0,8,0,0"/>
-        </Style>
-        <Style Selector="TabControl#Tabs > TabItem">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Padding" Value="12,6"/>
-        </Style>
-    </Window.Styles>
+        Title="MirrorHub" Icon="/app.ico"
+        Height="700" Width="1040" MinWidth="860" MinHeight="580">
 
-    <Grid Margin="12" RowDefinitions="*,180">
-        <TabControl Grid.Row="0" x:Name="Tabs">
-            <!-- ===================== Android ===================== -->
-            <TabItem Header="Android">
-                <Grid x:Name="AndroidDropGrid" Margin="8" DragDrop.AllowDrop="True" ColumnDefinitions="330,16,*">
-                    <DockPanel Grid.Column="0">
-                        <TextBlock DockPanel.Dock="Top" Text="Devices" Classes="Header"/>
-                        <StackPanel DockPanel.Dock="Bottom">
-                            <TextBlock Text="Connection" Classes="SubHeader"/>
-                            <WrapPanel>
-                                <Button Content="Connect IP…" Click="ConnectIp_Click"/>
-                                <Button Content="Pair with QR…" Click="PairQr_Click"/>
-                                <Button Content="Pair with code…" Click="PairCode_Click"/>
-                                <Button Content="USB → Wi-Fi" Click="UsbToWifi_Click"/>
-                                <Button Content="Disconnect" Click="Disconnect_Click"/>
-                            </WrapPanel>
-                            <TextBlock Text="Tools" Classes="SubHeader"/>
-                            <WrapPanel>
-                                <Button Content="Install APK…" Click="InstallApk_Click"/>
-                                <Button Content="Send files…" Click="SendFiles_Click"/>
-                                <Button Content="Launch app…" Click="StartApp_Click"/>
-                                <Button Content="Camera…" Click="OpenCamera_Click"/>
-                            </WrapPanel>
-                            <TextBlock Classes="Hint" Margin="0,2,0,0"
-                                       Text="Drop files or APKs here: APKs are installed, other files are copied to Download on the phone."/>
-                        </StackPanel>
-                        <ListBox x:Name="DeviceList" SelectionChanged="DeviceList_SelectionChanged">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Label}"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+    <Grid RowDefinitions="*,Auto">
+        <!-- Main Rail + Working Sheet -->
+        <Grid Grid.Row="0" ColumnDefinitions="192,*" Margin="0,16,18,12">
+            <!-- Stepped Acetate Tab Rail -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="MirrorHub"
+                           FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                           Margin="22,6,12,22"/>
 
-                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <TextBlock Text="Mirroring" Classes="Header"/>
-                            <WrapPanel>
-                                <Button Content="▶ Start mirroring" FontWeight="SemiBold" Click="Start_Click"/>
-                                <Button Content="♪ Audio only" Click="AudioOnly_Click"
-                                        ToolTip.Tip="Phone sound on the PC, no video and no window: very light, can stay on in the background (e.g. while gaming). Android 11+."/>
-                                <Button Content="■ Stop" Click="Stop_Click"/>
-                                <Button Content="Screenshot" Click="Screenshot_Click"/>
-                                <Button Content="Output folder" Click="OpenFolder_Click"/>
-                            </WrapPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="18,12,12,4" Spacing="8">
+                    <Button x:Name="LogToggleBtn" Classes="Secondary" Click="ToggleLog_Click"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Grid.Column="0" Text="Diagnostic log" VerticalAlignment="Center" FontSize="12.5"/>
+                            <Ellipse Grid.Column="1" x:Name="LogAlertDot" Width="7" Height="7"
+                                     Fill="{StaticResource StatusWarningBrush}" VerticalAlignment="Center"
+                                     Margin="6,0,6,0" IsVisible="False"/>
+                            <Path Grid.Column="2" x:Name="LogChevronPath" Data="M 3,2 L 8,6 L 3,10"
+                                  Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.6"
+                                  Width="9" Height="9" Stretch="Uniform" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <TextBlock x:Name="VersionLabel" Text="Open source" FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}" Margin="4,0,0,0"/>
+                </StackPanel>
 
-                            <StackPanel x:Name="MirrorOptionsPanel">
-                                <TextBlock x:Name="ProfileNote" Foreground="#1a5fb4" Margin="0,4,0,0" IsVisible="False"/>
+                <StackPanel Spacing="8" VerticalAlignment="Top">
+                    <Button x:Name="AndroidTabBtn" Classes="NavTab AndroidTab active" Click="AndroidTab_Click">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Android" VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" x:Name="AndroidCountBadge" IsVisible="False"
+                                    Background="#33000000" CornerRadius="10" Padding="7,1" VerticalAlignment="Center">
+                                <TextBlock x:Name="AndroidCountText" FontSize="11.5" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            </Border>
+                        </Grid>
+                    </Button>
 
-                                <TextBlock Text="Quality" Classes="SubHeader"/>
-                                <StackPanel x:Name="AndroidQuality"/>
-                                <TextBlock x:Name="CodecHint" Foreground="#b35c00" TextWrapping="Wrap" Margin="0,0,0,4" IsVisible="False"/>
+                    <Button x:Name="AirPlayTabBtn" Classes="NavTab AirPlayTab" Click="AirPlayTab_Click">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="iPhone / iPad" VerticalAlignment="Center"/>
+                            <Ellipse Grid.Column="1" x:Name="AirLiveDot" Width="8" Height="8"
+                                     Fill="#FFFFFF" VerticalAlignment="Center" IsVisible="False"/>
+                        </Grid>
+                    </Button>
 
-                                <TextBlock Text="Options" Classes="SubHeader"/>
-                                <WrapPanel>
-                                    <CheckBox Content="Phone sound on the PC" IsChecked="{Binding Audio}"/>
-                                    <CheckBox Content="Also keep the sound on the phone" IsChecked="{Binding AudioOnPhoneToo}"
-                                              ToolTip.Tip="Sound plays on both the PC and the phone (also for &quot;♪ Audio only&quot;). Android 13 or newer. Apps that block audio capture are then heard only on the phone."/>
-                                    <CheckBox Content="Control the phone with mouse and keyboard" IsChecked="{Binding Control}"/>
-                                    <CheckBox Content="Record (.mkv)" IsChecked="{Binding Record}"/>
-                                    <CheckBox Content="Start mirroring when the phone connects" IsChecked="{Binding AutoMirror}"/>
-                                </WrapPanel>
+                    <Button x:Name="CameraTabBtn" Classes="NavTab CameraTab" Click="CameraTab_Click">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Phone camera" VerticalAlignment="Center"/>
+                            <Ellipse Grid.Column="1" x:Name="CameraLiveDot" Width="8" Height="8"
+                                     Fill="#FFFFFF" VerticalAlignment="Center" IsVisible="False"/>
+                        </Grid>
+                    </Button>
 
-                                <Expander x:Name="AndroidAdvanced" Header="Advanced settings" Margin="0,8,0,0"
-                                          HorizontalAlignment="Stretch"
-                                          Expanded="Advanced_Toggled" Collapsed="Advanced_Toggled">
-                                    <StackPanel Margin="0,6,0,0">
-                                        <TextBlock Text="Settings for" Classes="SubHeader"/>
+                    <Button x:Name="SettingsTabBtn" Classes="NavTab SettingsTab" Click="SettingsTab_Click">
+                        <TextBlock Text="Settings" VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Active Section Sheet -->
+            <Border Grid.Column="1" x:Name="WorkSheet"
+                    Background="{StaticResource BgSheetBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+                <Panel>
+                    <!-- ===================== Android ===================== -->
+                    <Grid x:Name="AndroidSection" Classes="android-scope" Background="Transparent" DragDrop.AllowDrop="True">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Grid x:Name="AndroidDropGrid" Background="Transparent">
+                                <StackPanel Spacing="16" MaxWidth="760" Margin="28,24">
+                                    <!-- Header -->
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" x:Name="AndroidStatusBadge"
+                                                Background="#232323" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                BorderThickness="1" CornerRadius="999" Padding="12,5" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse x:Name="AndroidStatusDot" Width="8" Height="8"
+                                                         Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="AndroidStatusText" Text="No device connected"
+                                                           FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextBodyBrush}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <TextBlock x:Name="AndroidTitle" Text="Connect your Android phone"
+                                                   Classes="PageTitle" TextTrimming="CharacterEllipsis"
+                                                   Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                    </DockPanel>
+
+                                    <!-- Actionable Notice Banner -->
+                                    <Border x:Name="AndroidNoticeBanner" IsVisible="False"
+                                            Background="#2D2212" BorderBrush="#92400E"
+                                            BorderThickness="1" CornerRadius="8" Padding="12,9">
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Delete profile" Click="DeleteProfile_Click" Margin="6,0,0,6"/>
-                                            <Button DockPanel.Dock="Right" Content="New profile for the selected device" Click="CreateProfile_Click" Margin="6,0,0,6"/>
-                                            <ComboBox x:Name="ProfileBox" SelectionChanged="ProfileBox_SelectionChanged">
-                                                <ComboBox.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <TextBlock Text="{Binding Label}"/>
-                                                    </DataTemplate>
-                                                </ComboBox.ItemTemplate>
-                                            </ComboBox>
+                                            <Button DockPanel.Dock="Right" Content="Dismiss" Classes="Secondary"
+                                                    Click="DismissAndroidNotice_Click" MinHeight="28" Padding="10,4" Margin="12,0,0,0"/>
+                                            <TextBlock x:Name="AndroidNoticeText" Foreground="#FDE68A"
+                                                       TextWrapping="Wrap" VerticalAlignment="Center"/>
                                         </DockPanel>
+                                    </Border>
 
-                                        <Grid Margin="0,6,0,0" ColumnDefinitions="Auto,*,20,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Video codec" Classes="Lbl"/>
-                                            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="VideoCodecBox" SelectedItem="{Binding VideoCodec}"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="3" Text="Bitrate (Mbps)" Classes="Lbl"/>
-                                            <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding BitRateMbps, UpdateSourceTrigger=LostFocus}"/>
+                                    <!-- Empty / Welcome State -->
+                                    <Border x:Name="AndroidEmptyCard" Classes="Card">
+                                        <StackPanel Spacing="18">
+                                            <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{StaticResource TextBodyBrush}"
+                                                       Text="Plug in a USB cable with USB debugging enabled, or pair wirelessly over the same Wi-Fi. No app needed on your phone."/>
+                                            <WrapPanel>
+                                                <Button Classes="Primary AndroidPrimary" Click="PairQr_Click" Margin="0,0,10,8">
+                                                    <TextBlock Text="Pair with QR…" VerticalAlignment="Center"/>
+                                                </Button>
+                                                <Button Content="Pair with code…" Classes="SecondaryMain" Click="PairCode_Click" Margin="0,0,10,8"/>
+                                                <Button Content="Connect IP…" Classes="SecondaryMain" Click="ConnectIp_Click" Margin="0,0,0,8"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
 
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Max FPS" Classes="Lbl"/>
-                                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxFps, UpdateSourceTrigger=LostFocus}"/>
-                                            <TextBlock Grid.Row="2" Grid.Column="3" Text="Max resolution (0 = native)" Classes="Lbl"/>
-                                            <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding MaxSize, UpdateSourceTrigger=LostFocus}"/>
+                                    <!-- Ready / Connected Stage -->
+                                    <StackPanel x:Name="AndroidReadyStage" Spacing="16" IsVisible="False">
+                                        <ListBox x:Name="DeviceList" MaxHeight="140"
+                                                 SelectionChanged="DeviceList_SelectionChanged">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" VerticalAlignment="Center"/>
+                                                        <StackPanel Spacing="2">
+                                                            <TextBlock Text="{Binding TitleLine}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                            <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
 
-                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Video buffer (ms)" Classes="Lbl"/>
-                                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding VideoBufferMs, UpdateSourceTrigger=LostFocus}"/>
-                                            <TextBlock Grid.Row="3" Grid.Column="3" Text="HW decoding" Classes="Lbl"/>
-                                            <ComboBox Grid.Row="3" Grid.Column="4" x:Name="HwDecBox" SelectedItem="{Binding HwDec}"/>
+                                        <Border Classes="Card" Padding="22">
+                                            <StackPanel Spacing="18">
+                                                <Border Background="{StaticResource BgRecessedBrush}"
+                                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                        BorderThickness="1" CornerRadius="8"
+                                                        Padding="12,8" HorizontalAlignment="Left">
+                                                    <TextBlock x:Name="AndroidRouteText"
+                                                               Text="Phone (USB)  →  PC Screen + Sound"
+                                                               FontSize="13.5" FontWeight="Medium"
+                                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                                </Border>
 
-                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Audio codec" Classes="Lbl"/>
-                                            <ComboBox Grid.Row="4" Grid.Column="1" x:Name="AudioCodecBox" SelectedItem="{Binding AudioCodec}"/>
-                                            <TextBlock Grid.Row="4" Grid.Column="3" Text="Audio buffer (ms)" Classes="Lbl"/>
-                                            <TextBox Grid.Row="4" Grid.Column="4" Text="{Binding AudioBufferMs, UpdateSourceTrigger=LostFocus}"/>
+                                                <WrapPanel>
+                                                    <Button x:Name="AndroidStartBtn" Classes="Primary AndroidPrimary"
+                                                            Click="Start_Click" Margin="0,0,12,8">
+                                                        <StackPanel Orientation="Horizontal" Spacing="9">
+                                                            <Path Data="M 2,1 L 12,7 L 2,13 Z" Fill="#FFFFFF"
+                                                                  Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Start mirroring" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
 
-                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Fit" Classes="Lbl"/>
-                                            <ComboBox Grid.Row="5" Grid.Column="1" x:Name="RenderFitBox" SelectedItem="{Binding RenderFit}"/>
-                                        </Grid>
+                                                    <Button x:Name="AndroidAudioBtn" Classes="SecondaryMain"
+                                                            Click="AudioOnly_Click" Margin="0,0,12,8"
+                                                            ToolTip.Tip="Phone sound on the PC, no video and no window: very light, can stay on in the background (e.g. while gaming). Android 11+.">
+                                                        <StackPanel Orientation="Horizontal" Spacing="9">
+                                                            <Path Data="M 5,11 V 3 L 12,1.5 V 9.5 M 5,11 A 2,2 0 1 1 1,11 A 2,2 0 1 1 5,11 M 12,9.5 A 2,2 0 1 1 8,9.5 A 2,2 0 1 1 12,9.5"
+                                                                  Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.5"
+                                                                  Width="13" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Audio only" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
 
-                                        <WrapPanel Margin="0,8,0,0">
-                                            <CheckBox Content="Keep phone awake" IsChecked="{Binding StayAwake}"/>
-                                            <CheckBox Content="Turn phone screen off" IsChecked="{Binding TurnScreenOff}"/>
-                                            <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}"/>
-                                            <CheckBox Content="Fullscreen" IsChecked="{Binding Fullscreen}"/>
-                                            <CheckBox Content="Borderless" IsChecked="{Binding Borderless}"/>
-                                            <CheckBox Content="Auto-reconnect" IsChecked="{Binding AutoReconnect}"/>
-                                        </WrapPanel>
+                                                    <Button x:Name="AndroidStopBtn" Classes="SecondaryMain"
+                                                            Click="Stop_Click" Margin="0,0,0,8">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                                  Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Stop" VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </WrapPanel>
 
-                                        <TextBlock Classes="Hint"
-                                                   Text="A device with a profile uses its own settings; all others use the defaults. Changing a value here turns the quality into &quot;Custom&quot;."/>
+                                                <Border x:Name="CodecHintBanner" IsVisible="False"
+                                                        Background="#2D2212" BorderBrush="#92400E"
+                                                        BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                                    <TextBlock x:Name="CodecHint" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-                                </Expander>
-                            </StackPanel>
 
-                            <TextBlock Classes="Hint"
-                                       Text="Changes apply right away: a running mirror restarts with the new settings (its window reopens). Shortcuts in the mirror window: Alt+F fullscreen · Alt+H home · Alt+B back · Alt+S recent apps · Alt+R rotate · Alt+O phone screen off · Alt+Shift+O on."/>
+                                    <!-- Progressive Disclosure: Quality & Options + Advanced Settings -->
+                                    <StackPanel x:Name="MirrorOptionsPanel" Spacing="12">
+                                        <Border x:Name="ProfileNoteBanner" IsVisible="False"
+                                                Background="#162B2B" BorderBrush="{StaticResource AndroidAccentBrush}"
+                                                BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                            <TextBlock x:Name="ProfileNote" Foreground="#99F6E4" TextWrapping="Wrap"/>
+                                        </Border>
+
+                                        <Expander x:Name="AndroidOptionsExpander" IsExpanded="False">
+                                            <Expander.Header>
+                                                <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                                    <TextBlock Grid.Column="0" Text="Quality &amp; Options" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <TextBlock Grid.Column="1" x:Name="AndroidPresetSummary" Text="Balanced"
+                                                               Foreground="{StaticResource AndroidGlowBrush}" FontSize="12.5"
+                                                               FontWeight="SemiBold" Margin="0,0,12,0"/>
+                                                </Grid>
+                                            </Expander.Header>
+                                            <StackPanel Margin="4,8,4,4" Spacing="12">
+                                                <TextBlock Text="Quality" Classes="SubHeader"/>
+                                                <StackPanel x:Name="AndroidQuality" Spacing="6"/>
+
+                                                <TextBlock Text="Options" Classes="SubHeader"/>
+                                                <WrapPanel>
+                                                    <CheckBox Content="Phone sound on the PC" IsChecked="{Binding Audio}"/>
+                                                    <CheckBox Content="Also keep the sound on the phone" IsChecked="{Binding AudioOnPhoneToo}"
+                                                              ToolTip.Tip="Sound plays on both the PC and the phone (also for &quot;Audio only&quot;). Android 13 or newer. Apps that block audio capture are then heard only on the phone."/>
+                                                    <CheckBox Content="Control the phone with mouse and keyboard" IsChecked="{Binding Control}"/>
+                                                    <CheckBox Content="Record (.mkv)" IsChecked="{Binding Record}"/>
+                                                    <CheckBox Content="Start mirroring when the phone connects" IsChecked="{Binding AutoMirror}"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Expander>
+
+                                        <Expander x:Name="AndroidAdvanced" Header="Advanced settings"
+                                                  Expanded="Advanced_Toggled" Collapsed="Advanced_Toggled">
+                                            <StackPanel Margin="4,8,4,4" Spacing="10">
+                                                <TextBlock Text="Settings for" Classes="SubHeader"/>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="Delete profile" Classes="Secondary"
+                                                            Click="DeleteProfile_Click" Margin="8,0,0,6"/>
+                                                    <Button DockPanel.Dock="Right" Content="New profile for the selected device" Classes="Secondary"
+                                                            Click="CreateProfile_Click" Margin="8,0,0,6"/>
+                                                    <ComboBox x:Name="ProfileBox" SelectionChanged="ProfileBox_SelectionChanged">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding Label}"/>
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                </DockPanel>
+
+                                                <Grid Margin="0,6,0,0" ColumnDefinitions="Auto,*,20,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Video codec" Classes="Lbl"/>
+                                                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="VideoCodecBox" SelectedItem="{Binding VideoCodec}"/>
+                                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Bitrate (Mbps)" Classes="Lbl"/>
+                                                    <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding BitRateMbps, UpdateSourceTrigger=LostFocus}"/>
+
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Max FPS" Classes="Lbl"/>
+                                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxFps, UpdateSourceTrigger=LostFocus}"/>
+                                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Max resolution (0 = native)" Classes="Lbl"/>
+                                                    <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding MaxSize, UpdateSourceTrigger=LostFocus}"/>
+
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Video buffer (ms)" Classes="Lbl"/>
+                                                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding VideoBufferMs, UpdateSourceTrigger=LostFocus}"/>
+                                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="HW decoding" Classes="Lbl"/>
+                                                    <ComboBox Grid.Row="2" Grid.Column="4" x:Name="HwDecBox" SelectedItem="{Binding HwDec}"/>
+
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Audio codec" Classes="Lbl"/>
+                                                    <ComboBox Grid.Row="3" Grid.Column="1" x:Name="AudioCodecBox" SelectedItem="{Binding AudioCodec}"/>
+                                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="Audio buffer (ms)" Classes="Lbl"/>
+                                                    <TextBox Grid.Row="3" Grid.Column="4" Text="{Binding AudioBufferMs, UpdateSourceTrigger=LostFocus}"/>
+
+                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Fit" Classes="Lbl"/>
+                                                    <ComboBox Grid.Row="4" Grid.Column="1" x:Name="RenderFitBox" SelectedItem="{Binding RenderFit}"/>
+                                                </Grid>
+
+                                                <WrapPanel Margin="0,4,0,0">
+                                                    <CheckBox Content="Keep phone awake" IsChecked="{Binding StayAwake}"/>
+                                                    <CheckBox Content="Turn phone screen off" IsChecked="{Binding TurnScreenOff}"/>
+                                                    <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}"/>
+                                                    <CheckBox Content="Fullscreen" IsChecked="{Binding Fullscreen}"/>
+                                                    <CheckBox Content="Borderless" IsChecked="{Binding Borderless}"/>
+                                                    <CheckBox Content="Auto-reconnect" IsChecked="{Binding AutoReconnect}"/>
+                                                </WrapPanel>
+
+                                                <TextBlock Classes="Hint"
+                                                           Text="A device with a profile uses its own settings; all others use the defaults. Changing a value here turns the quality into &quot;Custom&quot;. Changes apply right away and restart a running mirror."/>
+                                                <TextBlock Classes="Hint"
+                                                           Text="Mirror window shortcuts: Alt+F fullscreen · Alt+H home · Alt+B back · Alt+S recent apps · Alt+R rotate · Alt+O screen off · Alt+Shift+O on."/>
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+
+                                    <!-- Progressive Disclosure: Connection & Tools -->
+                                    <Expander x:Name="AndroidToolsExpander" Header="Connection &amp; Tools" IsExpanded="False">
+                                        <StackPanel Margin="4,8,4,4" Spacing="10">
+                                            <TextBlock Text="Wireless &amp; device connection" Classes="SubHeader"/>
+                                            <WrapPanel>
+                                                <Button Content="Pair with QR…" Classes="Secondary" Click="PairQr_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Pair with code…" Classes="Secondary" Click="PairCode_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Connect IP…" Classes="Secondary" Click="ConnectIp_Click" Margin="0,0,8,8"/>
+                                                <Button Content="USB → Wi-Fi" Classes="Secondary" Click="UsbToWifi_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Disconnect" Classes="Secondary" Click="Disconnect_Click" Margin="0,0,0,8"/>
+                                            </WrapPanel>
+
+                                            <TextBlock Text="Tools &amp; files" Classes="SubHeader"/>
+                                            <WrapPanel>
+                                                <Button Content="Screenshot" Classes="Secondary" Click="Screenshot_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Output folder" Classes="Secondary" Click="OpenFolder_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Install APK…" Classes="Secondary" Click="InstallApk_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Send files…" Classes="Secondary" Click="SendFiles_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Launch app…" Classes="Secondary" Click="StartApp_Click" Margin="0,0,8,8"/>
+                                                <Button Content="Camera…" Classes="Secondary" Click="OpenCamera_Click" Margin="0,0,0,8"/>
+                                            </WrapPanel>
+
+                                            <TextBlock Classes="Hint"
+                                                       Text="Tip: you can drop files or APKs anywhere in this Android view. APKs are installed; other files are copied to Download on the phone."/>
+                                        </StackPanel>
+                                    </Expander>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== iPhone / iPad ===================== -->
+                    <ScrollViewer x:Name="AirPlaySection" Classes="airplay-scope" IsVisible="False"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="AirPanel" Margin="28,24" Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Background="#232323"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                        CornerRadius="999" Padding="12,5" MaxWidth="260" VerticalAlignment="Center">
+                                    <TextBlock x:Name="AirNamePill" Text="AirPlay: MirrorHub"
+                                               FontSize="12.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                </Border>
+                                <TextBlock Text="iPhone / iPad" Classes="PageTitle" VerticalAlignment="Center"/>
+                            </DockPanel>
+
+                            <Border Classes="Card" Padding="22">
+                                <StackPanel Spacing="16">
+                                    <TextBlock x:Name="AirStatus" Text="Stopped" FontWeight="SemiBold"
+                                               FontSize="15" TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+
+                                    <TextBlock Classes="Hint"
+                                               Text="PC and iPhone must be on the same Wi-Fi. On your iPhone/iPad: Control Center → Screen Mirroring → pick the receiver name."/>
+
+                                    <WrapPanel>
+                                        <Button Classes="Primary AirPrimary" Click="AirStart_Click" Margin="0,0,12,8">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Path Data="M 2,1 L 12,7 L 2,13 Z" Fill="#FFFFFF"
+                                                      Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Start receiver" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Classes="SecondaryMain" Click="AirAudio_Click" Margin="0,0,12,8"
+                                                ToolTip.Tip="Sound from the iPhone/iPad on the PC, no video window. Lighter than screen mirroring.">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Path Data="M 5,11 V 3 L 12,1.5 V 9.5 M 5,11 A 2,2 0 1 1 1,11 A 2,2 0 1 1 5,11 M 12,9.5 A 2,2 0 1 1 8,9.5 A 2,2 0 1 1 12,9.5"
+                                                      Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.5"
+                                                      Width="13" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Audio only" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Classes="SecondaryMain" Click="AirStop_Click" Margin="0,0,12,8">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                      Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Stop" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <Button Content="Output folder" Classes="Secondary" Click="OpenFolder_Click"
+                                                VerticalAlignment="Center" Margin="0,0,0,8"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Guided Recovery Problem Banner -->
+                            <Border x:Name="AirProblem" IsVisible="False" Background="#34191B" BorderBrush="#991B1B"
+                                    BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="10">
+                                    <SelectableTextBlock x:Name="AirProblemText" TextWrapping="Wrap"
+                                                         Foreground="{StaticResource StatusErrorTextBrush}"/>
+                                    <WrapPanel x:Name="AirProblemActions"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Progressive Disclosure: Quality & Options -->
+                            <Expander x:Name="AirOptionsExpander" IsExpanded="False">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <TextBlock Grid.Column="0" Text="Quality &amp; Options" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <TextBlock Grid.Column="1" x:Name="AirPresetSummary" Text="Full HD"
+                                                   Foreground="{StaticResource AirPlayGlowBrush}" FontSize="12.5"
+                                                   FontWeight="SemiBold" Margin="0,0,12,0"/>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Margin="4,8,4,4" Spacing="12">
+                                    <DockPanel>
+                                        <TextBlock Text="Name shown on the iPhone" Classes="Lbl"/>
+                                        <TextBox Text="{Binding AirPlayName, UpdateSourceTrigger=LostFocus}"
+                                                 Width="240" HorizontalAlignment="Left"/>
+                                    </DockPanel>
+
+                                    <TextBlock Text="Quality" Classes="SubHeader"/>
+                                    <StackPanel x:Name="AirQuality" Spacing="6"/>
+
+                                    <TextBlock Text="Options" Classes="SubHeader"/>
+                                    <WrapPanel>
+                                        <CheckBox Content="Fullscreen" IsChecked="{Binding AirPlayFullscreen}"/>
+                                        <CheckBox Content="Record (.mp4)" IsChecked="{Binding AirPlayRecord}"/>
+                                        <CheckBox Content="Lowest latency (games)" IsChecked="{Binding AirPlayLowLatency}"
+                                                  ToolTip.Tip="Shows each frame as soon as it arrives. Less delay, but sound and picture are no longer kept in sync."/>
+                                    </WrapPanel>
+
+                                    <DockPanel>
+                                        <TextBlock Text="iPhones/iPads at the same time" Classes="Lbl"/>
+                                        <ComboBox x:Name="AirCountBox" SelectedItem="{Binding AirPlayReceivers}"
+                                                  Width="76" HorizontalAlignment="Left"/>
+                                        <TextBlock Classes="Hint" VerticalAlignment="Center" Margin="12,0,0,6"
+                                                   Text="Each gets its own name (MirrorHub, MirrorHub 2…) and window."/>
+                                    </DockPanel>
+
+                                    <DockPanel>
+                                        <TextBlock Text="Sound delay (ms)" Classes="Lbl"/>
+                                        <TextBox Text="{Binding AirPlayAudioDelayMs, UpdateSourceTrigger=LostFocus}"
+                                                 Width="76" HorizontalAlignment="Left"/>
+                                        <TextBlock Classes="Hint" VerticalAlignment="Center" Margin="12,0,0,6"
+                                                   Text="Raise if sound arrives before picture (try 100, then 200). Max 999."/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- Progressive Disclosure: Advanced Settings -->
+                            <Expander x:Name="AirAdvanced" Header="Advanced settings"
+                                      Expanded="Advanced_Toggled" Collapsed="Advanced_Toggled">
+                                <StackPanel Margin="4,8,4,4" Spacing="10">
+                                    <Grid ColumnDefinitions="Auto,*,20,Auto,*" RowDefinitions="Auto,Auto">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Resolution" Classes="Lbl"/>
+                                        <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto">
+                                            <TextBox Grid.Column="0" Text="{Binding AirPlayResolution, UpdateSourceTrigger=LostFocus}"/>
+                                            <Button Grid.Column="1" x:Name="AirResPickBtn" Classes="Secondary"
+                                                    Margin="4,0,0,6" Padding="10,4" ToolTip.Tip="Preset resolutions">
+                                                <Path Data="M 2,4 L 6,8 L 10,4" Stroke="{StaticResource TextBodyBrush}"
+                                                      StrokeThickness="1.6" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center"/>
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Max FPS" Classes="Lbl"/>
+                                        <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding AirPlayFps, UpdateSourceTrigger=LostFocus}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Renderer" Classes="Lbl"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" x:Name="AirSinkBox" SelectedItem="{Binding AirPlayVideoSink}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="PIN (4 digits, empty = none)" Classes="Lbl"/>
+                                        <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding AirPlayPin, UpdateSourceTrigger=LostFocus}" MaxLength="4"/>
+                                    </Grid>
+
+                                    <WrapPanel>
+                                        <CheckBox Content="H.265" IsChecked="{Binding AirPlayH265}"/>
+                                        <CheckBox Content="New device replaces the current one" IsChecked="{Binding AirPlayNoHold}"/>
+                                    </WrapPanel>
+
+                                    <WrapPanel x:Name="FirewallPanel">
+                                        <Button x:Name="FirewallButton" Content="Set up firewall again" Classes="Secondary"
+                                                Click="Firewall_Click"/>
+                                    </WrapPanel>
+
+                                    <TextBlock x:Name="AirAdvancedHint" Classes="Hint"/>
+                                    <TextBlock Classes="Hint"
+                                               Text="Changes apply right away: a running receiver restarts with the new settings (a connected iPhone/iPad may need to select it again)."/>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
-                </Grid>
-            </TabItem>
 
-            <!-- ===================== iPhone / iPad ===================== -->
-            <TabItem Header="iPhone / iPad">
-                <ScrollViewer Margin="8" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="AirPanel" MaxWidth="760" HorizontalAlignment="Left">
-                        <TextBlock Text="AirPlay receiver" Classes="Header"/>
-                        <TextBlock x:Name="AirStatus" Text="Stopped" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                        <WrapPanel>
-                            <Button Content="▶ Start receiver" FontWeight="SemiBold" Click="AirStart_Click"/>
-                            <Button Content="♪ Audio only" Click="AirAudio_Click"
-                                    ToolTip.Tip="Sound from the iPhone/iPad on the PC, no video window. Lighter than screen mirroring."/>
-                            <Button Content="■ Stop" Click="AirStop_Click"/>
-                            <Button Content="Output folder" Click="OpenFolder_Click"/>
-                        </WrapPanel>
+                    <!-- ===================== Phone camera ===================== -->
+                    <ScrollViewer x:Name="CameraSection" Classes="camera-scope" IsVisible="False"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="CameraPanel" Margin="28,24" Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Background="#232323"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                        CornerRadius="999" Padding="12,5" MaxWidth="260" VerticalAlignment="Center">
+                                    <TextBlock x:Name="CameraStatus" Text="Stopped" FontSize="12.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                </Border>
+                                <TextBlock Text="Phone camera" Classes="PageTitle" VerticalAlignment="Center"/>
+                            </DockPanel>
 
-                        <Border x:Name="AirProblem" IsVisible="False" Background="#FFF4E5" BorderBrush="#E8A33D"
-                                BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,4,0,6">
-                            <StackPanel>
-                                <SelectableTextBlock x:Name="AirProblemText" TextWrapping="Wrap"/>
-                                <WrapPanel x:Name="AirProblemActions" Margin="0,8,0,0"/>
-                            </StackPanel>
-                        </Border>
+                            <Border Classes="Card" Padding="22">
+                                <StackPanel Spacing="16">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Device" Classes="Lbl"/>
+                                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CameraDeviceBox"
+                                                  SelectionChanged="CameraDevice_Changed">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Display}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Grid.Row="0" Grid.Column="2" Content="Refresh" Classes="Secondary"
+                                                Margin="8,0,0,6" Click="CameraRefresh_Click"/>
 
-                        <TextBlock Classes="Hint" Margin="0,2,0,0"
-                                   Text="On the iPhone/iPad: Control Center → Screen Mirroring → pick the name below. PC and iPhone must be on the same Wi-Fi. &quot;♪ Audio only&quot;: sound without a video window; music and video apps can also send sound with their own AirPlay icon (better quality)."/>
-
-                        <DockPanel Margin="0,10,0,0">
-                            <TextBlock Text="Name shown on the iPhone" Classes="Lbl"/>
-                            <TextBox Text="{Binding AirPlayName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
-                        </DockPanel>
-
-                        <TextBlock Text="Quality" Classes="SubHeader"/>
-                        <StackPanel x:Name="AirQuality"/>
-
-                        <TextBlock Text="Options" Classes="SubHeader"/>
-                        <WrapPanel>
-                            <CheckBox Content="Fullscreen" IsChecked="{Binding AirPlayFullscreen}"/>
-                            <CheckBox Content="Record (.mp4)" IsChecked="{Binding AirPlayRecord}"/>
-                            <CheckBox Content="Lowest latency (games)" IsChecked="{Binding AirPlayLowLatency}"
-                                      ToolTip.Tip="Shows each frame as soon as it arrives. Less delay, but sound and picture are no longer kept in sync."/>
-                        </WrapPanel>
-                        <DockPanel Margin="0,4,0,0">
-                            <TextBlock Text="iPhones/iPads at the same time" Classes="Lbl"/>
-                            <ComboBox x:Name="AirCountBox" SelectedItem="{Binding AirPlayReceivers}" Width="70" HorizontalAlignment="Left"/>
-                            <TextBlock Classes="Hint" VerticalAlignment="Center" Margin="10,0,0,0"
-                                       Text="Each one gets its own name (MirrorHub, MirrorHub 2…) and its own window."/>
-                        </DockPanel>
-                        <DockPanel Margin="0,4,0,0">
-                            <TextBlock Text="Sound delay (ms)" Classes="Lbl"/>
-                            <TextBox Text="{Binding AirPlayAudioDelayMs, UpdateSourceTrigger=LostFocus}" Width="70" HorizontalAlignment="Left"/>
-                            <TextBlock Classes="Hint" VerticalAlignment="Center" Margin="10,0,0,0"
-                                       Text="If you hear the sound before you see the picture, raise it (try 100, then 200). Max 999. Not used with &quot;Lowest latency&quot;."/>
-                        </DockPanel>
-
-                        <Expander x:Name="AirAdvanced" Header="Advanced settings" Margin="0,8,0,0"
-                                  HorizontalAlignment="Stretch"
-                                  Expanded="Advanced_Toggled" Collapsed="Advanced_Toggled">
-                            <StackPanel Margin="0,6,0,0">
-                                <Grid ColumnDefinitions="Auto,*,20,Auto,*" RowDefinitions="Auto,Auto,Auto">
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Resolution" Classes="Lbl"/>
-                                    <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto">
-                                        <TextBox Grid.Column="0" Text="{Binding AirPlayResolution, UpdateSourceTrigger=LostFocus}"/>
-                                        <Button Grid.Column="1" x:Name="AirResPickBtn" Content="▾" Margin="2,0,0,6" Padding="8,4" ToolTip.Tip="Preset resolutions"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Camera" Classes="Lbl"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CameraBox"
+                                                  SelectionChanged="CameraChoice_Changed">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Label}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
                                     </Grid>
-                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="Max FPS" Classes="Lbl"/>
-                                    <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding AirPlayFps, UpdateSourceTrigger=LostFocus}"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Renderer" Classes="Lbl"/>
-                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="AirSinkBox" SelectedItem="{Binding AirPlayVideoSink}"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="PIN (4 digits, empty = none)" Classes="Lbl"/>
-                                    <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding AirPlayPin, UpdateSourceTrigger=LostFocus}" MaxLength="4"/>
-                                </Grid>
+                                    <WrapPanel>
+                                        <Button x:Name="CameraStartBtn" Classes="Primary CameraPrimary"
+                                                Click="CameraStart_Click" Margin="0,0,12,0">
+                                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                                <Path Data="M 2,1 L 12,7 L 2,13 Z" Fill="#FFFFFF"
+                                                      Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Start camera" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="SecondaryMain" Click="CameraStop_Click">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                      Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Stop" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </WrapPanel>
 
-                                <WrapPanel Margin="0,8,0,0">
-                                    <CheckBox Content="H.265" IsChecked="{Binding AirPlayH265}"/>
-                                    <CheckBox Content="New device replaces the current one" IsChecked="{Binding AirPlayNoHold}"/>
-                                </WrapPanel>
-                                <WrapPanel x:Name="FirewallPanel">
-                                    <Button x:Name="FirewallButton" Content="Set up firewall again" Click="Firewall_Click"/>
-                                </WrapPanel>
+                                    <Border x:Name="CameraCodecHintBanner" IsVisible="False"
+                                            Background="#2D2212" BorderBrush="#92400E"
+                                            BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                        <TextBlock x:Name="CameraCodecHint" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
 
-                                <TextBlock x:Name="AirAdvancedHint" Classes="Hint"/>
-                            </StackPanel>
-                        </Expander>
+                            <Expander Header="Camera settings" IsExpanded="False">
+                                <StackPanel Margin="4,8,4,4" Spacing="10">
+                                    <Grid ColumnDefinitions="Auto,*,16,Auto,*" RowDefinitions="Auto,Auto,Auto">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Max resolution (px)" Classes="Lbl"/>
+                                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding MaxSize, UpdateSourceTrigger=LostFocus}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="3" Text="FPS" Classes="Lbl"/>
+                                        <TextBox Grid.Row="0" Grid.Column="4" Text="{Binding Fps, UpdateSourceTrigger=LostFocus}"/>
 
-                        <TextBlock Classes="Hint" Text="Changes apply right away: a running receiver restarts with the new settings (a connected iPhone/iPad may need to select it again)."/>
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Zoom (e.g. 1.5)" Classes="Lbl"/>
+                                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Zoom, UpdateSourceTrigger=LostFocus}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="Rotation (°)" Classes="Lbl"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="4" x:Name="CameraOrientationBox" SelectedItem="{Binding Orientation}"/>
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Video codec" Classes="Lbl"/>
+                                        <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CameraCodecBox" SelectedItem="{Binding VideoCodec}" SelectionChanged="CameraCodec_Changed"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="Bitrate (Mbps)" Classes="Lbl"/>
+                                        <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding BitRateMbps, UpdateSourceTrigger=LostFocus}"/>
+                                    </Grid>
+
+                                    <WrapPanel>
+                                        <CheckBox Content="Mirror (selfie view)" IsChecked="{Binding Flip}"/>
+                                        <CheckBox Content="Phone microphone" IsChecked="{Binding Microphone}"/>
+                                        <CheckBox Content="Torch on" IsChecked="{Binding Torch}"/>
+                                        <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}"/>
+                                        <CheckBox Content="Borderless" IsChecked="{Binding Borderless}"/>
+                                        <CheckBox Content="Record (.mkv)" IsChecked="{Binding Record}"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Classes="Hint"
+                                               Text="Requires Android 12 or later. Opens in a &quot;MirrorHub Camera&quot; window. For OBS / Zoom / Teams: add a &quot;Window Capture&quot; source on that window, then &quot;Start Virtual Camera&quot;. Changes apply from the next start."/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ===================== Settings ===================== -->
+                    <ScrollViewer x:Name="SettingsSection" Classes="settings-scope" IsVisible="False"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="28,24" Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Settings" Classes="PageTitle"/>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Startup" Classes="SectionTitle"/>
+                                    <CheckBox x:Name="StartAtLoginCheck"
+                                              IsChecked="{Binding StartWithWindows}" Click="StartupOption_Click"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="Start minimized" Classes="Lbl"/>
+                                        <ComboBox x:Name="MinimizedModeBox" Width="280" SelectionChanged="MinimizedMode_Changed">
+                                            <ComboBoxItem Content="Never"/>
+                                            <ComboBoxItem x:Name="MinimizedAtLogonItem"/>
+                                            <ComboBoxItem Content="Always"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <CheckBox Content="Start the AirPlay receiver when MirrorHub opens"
+                                              IsChecked="{Binding AirPlayAutoStart}" Click="SaveSettings_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Notification area" Classes="SectionTitle"/>
+                                    <WrapPanel>
+                                        <CheckBox x:Name="MinimizeToTrayCheck"
+                                                  Content="When minimized, hide the window in the notification area (next to the clock)"
+                                                  IsChecked="{Binding MinimizeToTray}" Click="SaveSettings_Click"/>
+                                        <TextBlock x:Name="NoTrayHint" IsVisible="False" Foreground="{StaticResource TextMutedBrush}"
+                                                   Margin="0,0,0,8" VerticalAlignment="Center" TextWrapping="Wrap"
+                                                   Text="No system tray found. On GNOME install the extension &quot;AppIndicator and KStatusNotifierItem Support&quot;."/>
+                                    </WrapPanel>
+                                    <CheckBox x:Name="CloseToTrayCheck"
+                                              Content="When the window is closed, keep MirrorHub running in the notification area"
+                                              IsChecked="{Binding CloseToTray}" Click="SaveSettings_Click"/>
+                                    <TextBlock x:Name="TrayUsageHint" Classes="Hint"
+                                               Text="Right-click the icon for the management menu; double-click to open the window. To quit: icon menu → Exit."/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Notifications" Classes="SectionTitle"/>
+                                    <CheckBox Content="Android device connected" IsChecked="{Binding Notify.DeviceConnected}" Click="SaveSettings_Click"/>
+                                    <CheckBox Content="Android device disconnected" IsChecked="{Binding Notify.DeviceDisconnected}" Click="SaveSettings_Click"/>
+                                    <CheckBox Content="Mirroring interrupted or reconnecting" IsChecked="{Binding Notify.MirrorEvents}" Click="SaveSettings_Click"/>
+                                    <CheckBox Content="iPhone / iPad connected or connection lost" IsChecked="{Binding Notify.AirPlayClient}" Click="SaveSettings_Click"/>
+                                    <CheckBox Content="Screenshots and recordings saved" IsChecked="{Binding Notify.FileSaved}" Click="SaveSettings_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Global keyboard shortcuts" Classes="SectionTitle"/>
+                                    <StackPanel x:Name="HotkeyEditorPanel" Spacing="8">
+                                        <Grid x:Name="HotkeyGrid" ColumnDefinitions="Auto,220,Auto"/>
+                                        <WrapPanel>
+                                            <Button Content="Restore defaults" Classes="Secondary" Click="ResetHotkeys_Click"/>
+                                        </WrapPanel>
+                                        <TextBlock Classes="Hint"
+                                                   Text="Click a box and press the combination (at least one of Ctrl, Alt, Shift, Win). Esc cancels. They work everywhere, even while MirrorHub is hidden."/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="HotkeyCommandsPanel" IsVisible="False" Spacing="8">
+                                        <TextBlock Classes="Hint"
+                                                   Text="Assign these commands in your desktop environment's keyboard shortcut settings:"/>
+                                        <TextBox x:Name="HotkeyCommandsBox" IsReadOnly="True" AcceptsReturn="True"
+                                                 FontFamily="Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                                        <WrapPanel>
+                                            <Button Content="Copy commands" Classes="Secondary" Click="CopyCommands_Click"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Files" Classes="SectionTitle"/>
+                                    <TextBlock Text="Folder for recordings and screenshots" Foreground="{StaticResource TextBodyBrush}"/>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Open" Classes="Secondary"
+                                                Click="OpenFolder_Click" Margin="8,0,0,6"/>
+                                        <Button DockPanel.Dock="Right" Content="Browse…" Classes="Secondary"
+                                                Click="BrowseOutput_Click" Margin="8,0,0,6"/>
+                                        <TextBox Text="{Binding OutputDir, UpdateSourceTrigger=LostFocus}"/>
+                                    </DockPanel>
+                                    <TextBlock x:Name="SettingsPathHint" Classes="Hint"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </Border>
+        </Grid>
+
+        <!-- Collapsible Diagnostic Log Drawer -->
+        <Border Grid.Row="1" x:Name="LogDrawer" IsVisible="False" Height="176"
+                Margin="18,0,18,14" Background="{StaticResource BgLogBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="12">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Copy log" Classes="Secondary" Click="CopyLog_Click" MinHeight="28" Padding="12,4"/>
+                        <Button Content="Hide" Classes="Secondary" Click="ToggleLog_Click" MinHeight="28" Padding="12,4"/>
                     </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- ===================== Settings ===================== -->
-            <TabItem x:Name="SettingsTab" Header="Settings">
-                <ScrollViewer Margin="8" VerticalScrollBarVisibility="Auto">
-                    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
-                        <TextBlock Text="Startup" Classes="Header"/>
-                        <CheckBox x:Name="StartAtLoginCheck"
-                                  IsChecked="{Binding StartWithWindows}" Click="StartupOption_Click"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Text="Start minimized" Classes="Lbl"/>
-                            <ComboBox x:Name="MinimizedModeBox" Width="280" SelectionChanged="MinimizedMode_Changed">
-                                <ComboBoxItem Content="Never"/>
-                                <ComboBoxItem x:Name="MinimizedAtLogonItem"/>
-                                <ComboBoxItem Content="Always"/>
-                            </ComboBox>
-                        </StackPanel>
-                        <CheckBox Content="Start the AirPlay receiver when MirrorHub opens"
-                                  IsChecked="{Binding AirPlayAutoStart}" Click="SaveSettings_Click"/>
-
-                        <TextBlock Text="Notification area" Classes="Header" Margin="0,16,0,8"/>
-                        <WrapPanel>
-                            <CheckBox x:Name="MinimizeToTrayCheck"
-                                      Content="When minimized, hide the window in the notification area (next to the clock)"
-                                      IsChecked="{Binding MinimizeToTray}" Click="SaveSettings_Click"/>
-                            <TextBlock x:Name="NoTrayHint" IsVisible="False" Foreground="Gray" Margin="0,0,0,8" VerticalAlignment="Center"
-                                       TextWrapping="Wrap"
-                                       Text="No system tray found. On GNOME install the extension &quot;AppIndicator and KStatusNotifierItem Support&quot;."/>
-                        </WrapPanel>
-                        <CheckBox x:Name="CloseToTrayCheck"
-                                  Content="When the window is closed, keep MirrorHub running in the notification area"
-                                  IsChecked="{Binding CloseToTray}" Click="SaveSettings_Click"/>
-                        <TextBlock x:Name="TrayUsageHint" Classes="Hint" Margin="0,0,0,0"
-                                   Text="Right-click the icon for the management menu; double-click to open the window. To quit: icon menu → Exit."/>
-
-                        <TextBlock Text="Notifications" Classes="Header" Margin="0,16,0,8"/>
-                        <CheckBox Content="Android device connected" IsChecked="{Binding Notify.DeviceConnected}" Click="SaveSettings_Click"/>
-                        <CheckBox Content="Android device disconnected" IsChecked="{Binding Notify.DeviceDisconnected}" Click="SaveSettings_Click"/>
-                        <CheckBox Content="Mirroring interrupted or reconnecting" IsChecked="{Binding Notify.MirrorEvents}" Click="SaveSettings_Click"/>
-                        <CheckBox Content="iPhone / iPad connected or connection lost" IsChecked="{Binding Notify.AirPlayClient}" Click="SaveSettings_Click"/>
-                        <CheckBox Content="Screenshots and recordings saved" IsChecked="{Binding Notify.FileSaved}" Click="SaveSettings_Click"/>
-
-                        <TextBlock Text="Global keyboard shortcuts" Classes="Header" Margin="0,16,0,8"/>
-                        <StackPanel x:Name="HotkeyEditorPanel">
-                            <Grid x:Name="HotkeyGrid" ColumnDefinitions="Auto,220,Auto"/>
-                            <WrapPanel>
-                                <Button Content="Restore defaults" Click="ResetHotkeys_Click"/>
-                            </WrapPanel>
-                            <TextBlock Classes="Hint" Margin="0,0,0,0"
-                                       Text="Click a box and press the combination (at least one of Ctrl, Alt, Shift, Win). Esc cancels. They work everywhere, even while MirrorHub is hidden. Mirroring and screenshot act on the selected device (or the first connected one)."/>
-                        </StackPanel>
-                        <StackPanel x:Name="HotkeyCommandsPanel" IsVisible="False">
-                            <TextBlock Classes="Hint" Margin="0,0,0,6"
-                                       Text="Assign these commands in your desktop environment's keyboard shortcut settings:"/>
-                            <TextBox x:Name="HotkeyCommandsBox" IsReadOnly="True" AcceptsReturn="True"
-                                     FontFamily="Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
-                            <WrapPanel>
-                                <Button Content="Copy commands" Click="CopyCommands_Click"/>
-                            </WrapPanel>
-                        </StackPanel>
-
-                        <TextBlock Text="Files" Classes="Header" Margin="0,16,0,8"/>
-                        <TextBlock Text="Folder for recordings and screenshots" Margin="0,0,0,4"/>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Open" Click="OpenFolder_Click" Margin="6,0,0,6"/>
-                            <Button DockPanel.Dock="Right" Content="Browse…" Click="BrowseOutput_Click" Margin="6,0,0,6"/>
-                            <TextBox Text="{Binding OutputDir, UpdateSourceTrigger=LostFocus}"/>
-                        </DockPanel>
-
-                        <TextBlock x:Name="SettingsPathHint" Classes="Hint"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-        </TabControl>
-
-        <!-- Log -->
-        <DockPanel Grid.Row="1" Margin="0,10,0,0">
-            <DockPanel DockPanel.Dock="Top">
-                <Button DockPanel.Dock="Right" Content="Copy log" Click="CopyLog_Click" Padding="8,1" Margin="0,0,0,4"/>
-                <TextBlock Text="Log (if something does not work, click &quot;Copy log&quot; and send it)" Foreground="Gray" VerticalAlignment="Center"/>
+                    <TextBlock Text="Diagnostic log — if something does not work, click &quot;Copy log&quot; and send it"
+                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" FontSize="12.5"/>
+                </DockPanel>
+                <TextBox x:Name="LogBox"
+                         AcceptsReturn="True" IsReadOnly="True"
+                         Background="#141414" BorderBrush="#2E2E2E"
+                         Foreground="{StaticResource TextBodyBrush}"
+                         FontFamily="Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
+                         Margin="0"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
             </DockPanel>
-            <TextBox x:Name="LogBox"
-                     AcceptsReturn="True" IsReadOnly="True"
-                     FontFamily="Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
-                     ScrollViewer.VerticalScrollBarVisibility="Auto"
-                     ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
-        </DockPanel>
+        </Border>
     </Grid>
 </Window>

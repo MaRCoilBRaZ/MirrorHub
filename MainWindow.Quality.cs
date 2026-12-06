@@ -77,8 +77,8 @@ public partial class MainWindow
     RadioButton AddChoice(Panel parent, string group, string name, string description, Action? apply)
     {
         var tb = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        tb.Inlines!.Add(new Run(name) { FontWeight = FontWeight.SemiBold });
-        tb.Inlines.Add(new Run("  —  " + description) { Foreground = Brushes.Gray });
+        tb.Inlines!.Add(new Run(name) { FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)) });
+        tb.Inlines.Add(new Run("  —  " + description) { Foreground = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0)) });
 
         var radio = new RadioButton
         {
@@ -105,6 +105,7 @@ public partial class MainWindow
     /// <summary>Restarts what runs with outdated settings 1 s after the last change (several quick clicks = one restart).</summary>
     void QueueApplySettings()
     {
+        AirNamePill.Text = $"AirPlay: {_settings.AirPlayName}";
         _applyTimer.Stop();
         _applyTimer.Start();
     }
@@ -115,17 +116,20 @@ public partial class MainWindow
         _updatingChoices = true;
         try
         {
-            Select(_androidChoices, _androidCustom);
-            Select(_airChoices, _airCustom);
+            AndroidPresetSummary.Text = Select(_androidChoices, _androidCustom, Settings.AndroidPresets.Select(p => p.Name));
+            AirPresetSummary.Text = Select(_airChoices, _airCustom, Settings.AirPlayPresets.Select(p => p.Name));
         }
         finally { _updatingChoices = false; }
         UpdateCodecHint();   // a preset or an advanced edit can change the codec
+        UpdateAndroidSummary();
 
-        static void Select(List<(RadioButton Radio, Func<bool> Matches)> choices, RadioButton custom)
+        static string Select(List<(RadioButton Radio, Func<bool> Matches)> choices, RadioButton custom, IEnumerable<string> names)
         {
-            var match = choices.FirstOrDefault(c => c.Matches()).Radio ?? custom;
+            var idx = choices.FindIndex(c => c.Matches());
+            var match = idx >= 0 ? choices[idx].Radio : custom;
             match.IsChecked = true;
             custom.IsVisible = match == custom;
+            return idx >= 0 ? names.ElementAt(idx) : "Custom";
         }
     }
 
@@ -141,6 +145,7 @@ public partial class MainWindow
     {
         AirPanel.DataContext = null;
         AirPanel.DataContext = _settings;
+        AirNamePill.Text = $"AirPlay: {_settings.AirPlayName}";
     }
 
     void Advanced_Toggled(object? sender, RoutedEventArgs e)

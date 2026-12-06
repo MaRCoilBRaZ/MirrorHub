@@ -105,9 +105,10 @@ public partial class MainWindow
             var box = new TextBox { IsReadOnly = true, Cursor = new Cursor(StandardCursorType.Hand), Tag = id };
             box.AddHandler(KeyDownEvent, HotkeyBox_KeyDown, RoutingStrategies.Tunnel);
             // While editing, global hotkeys are released so the pressed combination reaches the box.
-            box.GotFocus += (_, _) => { _hotkeys.Clear(); box.Background = Brushes.LightYellow; };
+            box.GotFocus += (_, _) => { _hotkeys.Clear(); box.Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x33, 0x1E)); };
             box.LostFocus += (_, _) => { box.ClearValue(BackgroundProperty); RegisterHotkeys(); };
             var clear = new Button { Content = "Remove", Margin = new Thickness(6, 0, 0, 6) };
+            clear.Classes.Add("Secondary");
             clear.Click += (_, _) =>
             {
                 _settings.Hotkeys[id] = "";

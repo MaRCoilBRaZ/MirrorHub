@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T01:05:00Z",
+  "title": "Design System: MirrorHub",
+  "extensions": {
+    "colorMeta": {
+      "bg-ground": { "role": "neutral", "displayName": "Workbench Ground", "canonical": "#202020", "tonalRamp": ["#121212", "#181818", "#202020", "#2A2A2A", "#383838", "#525252", "#8A8A8A", "#D4D4D4"] },
+      "bg-sheet": { "role": "neutral", "displayName": "Working Sheet", "canonical": "#262626", "tonalRamp": ["#141414", "#1D1D1D", "#262626", "#313131", "#424242", "#5C5C5C", "#919191", "#DADADA"] },
+      "bg-card": { "role": "neutral", "displayName": "Elevated Card", "canonical": "#2E2E2E", "tonalRamp": ["#171717", "#222222", "#2E2E2E", "#3B3B3B", "#4D4D4D", "#686868", "#9B9B9B", "#E0E0E0"] },
+      "bg-recessed": { "role": "neutral", "displayName": "Recessed Control", "canonical": "#232323", "tonalRamp": ["#121212", "#1A1A1A", "#232323", "#2F2F2F", "#3F3F3F", "#595959", "#8E8E8E", "#D6D6D6"] },
+      "text-primary": { "role": "neutral", "displayName": "Nordic White", "canonical": "#F8FAFC", "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#F8FAFC"] },
+      "text-body": { "role": "neutral", "displayName": "Soft Slate Ink", "canonical": "#E2E8F0", "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#475569", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0"] },
+      "text-muted": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#A3B0C0", "tonalRamp": ["#1E242C", "#2E3742", "#434F5E", "#5C6B7D", "#7C8B9E", "#A3B0C0", "#C5CFD9", "#E6ECF2"] },
+      "android-accent": { "role": "primary", "displayName": "Deep Teal", "canonical": "#0E7C7B", "tonalRamp": ["#052E2E", "#084847", "#0B6261", "#0E7C7B", "#149B99", "#2DD4BF", "#7CEEE0", "#CCFBF1"] },
+      "android-glow": { "role": "primary", "displayName": "Teal Glow", "canonical": "#2DD4BF", "tonalRamp": ["#052E2E", "#084847", "#0B6261", "#0E7C7B", "#149B99", "#2DD4BF", "#7CEEE0", "#CCFBF1"] },
+      "airplay-accent": { "role": "primary", "displayName": "Oxide Orange", "canonical": "#C24D18", "tonalRamp": ["#3B1506", "#5C220A", "#823210", "#C24D18", "#E0652B", "#FB923C", "#FDBA74", "#FFEDD5"] },
+      "airplay-glow": { "role": "primary", "displayName": "Amber Glow", "canonical": "#FB923C", "tonalRamp": ["#3B1506", "#5C220A", "#823210", "#C24D18", "#E0652B", "#FB923C", "#FDBA74", "#FFEDD5"] },
+      "camera-accent": { "role": "secondary", "displayName": "Cobalt Blue", "canonical": "#2563EB", "tonalRamp": ["#172554", "#1E3A8A", "#1D4ED8", "#2563EB", "#3B82F6", "#60A5FA", "#93C5FD", "#DBEAFE"] },
+      "settings-accent": { "role": "secondary", "displayName": "Cool Slate", "canonical": "#4B5869", "tonalRamp": ["#181E26", "#252D38", "#35404F", "#4B5869", "#64748B", "#94A3B8", "#CBD5E1", "#F1F5F9"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Section titles and active device names." },
+      "title": { "displayName": "Title", "purpose": "Card headings, primary buttons, and live AirPlay status." },
+      "body": { "displayName": "Body", "purpose": "Checkboxes, route-strip text, and form labels." },
+      "label": { "displayName": "Label", "purpose": "Status pills, preset summaries, and compact utility buttons." },
+      "mono": { "displayName": "Monospace", "purpose": "Diagnostic log output and Linux CLI commands." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "hover-illumination", "value": "150ms cubic-bezier(0.2, 0, 0, 1)", "purpose": "Fast border illumination and tab slide on pointerover." }
+    ],
+    "breakpoints": [
+      { "name": "min-window", "value": "860px" },
+      { "name": "default-window", "value": "1040px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Single saturated section-colored CTA (46px height) for Start mirroring, Start receiver, or Start camera.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"12\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"currentColor\"><path d=\"M2 1L12 7L2 13Z\"/></svg><span>Start mirroring</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 12px 24px; border-radius: 7px; border: 1px solid #2DD4BF; background: #0E7C7B; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: #0C6B6A; } .ds-btn-primary:active { background: #095958; }"
+    },
+    {
+      "name": "Secondary Main Hover-Glow Button",
+      "kind": "button",
+      "refersTo": "button-secondary-main",
+      "description": "Neutral dark 46px button (Audio only, Stop) whose border illuminates in the active section's bright tint on hover.",
+      "html": "<button class=\"ds-btn-sec-main\"><svg width=\"13\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M5 11V3L12 1.5V9.5\"/><circle cx=\"3\" cy=\"11\" r=\"2\"/><circle cx=\"10\" cy=\"9.5\" r=\"2\"/></svg><span>Audio only</span></button>",
+      "css": ".ds-btn-sec-main { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 12px 20px; border-radius: 7px; border: 1.5px solid #4A4A4A; background: #242424; color: #F8FAFC; font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-btn-sec-main:hover { background: #2E2E2E; border-color: #2DD4BF; color: #FFFFFF; } .ds-btn-sec-main:active { background: #1C1C1C; }"
+    },
+    {
+      "name": "Compact Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "34px utility button for pairing, tools, log drawer, and modal cancel actions.",
+      "html": "<button class=\"ds-btn-sec\">Pair with QR…</button>",
+      "css": ".ds-btn-sec { min-height: 34px; padding: 7px 14px; border-radius: 6px; border: 1px solid #454545; background: #252525; color: #E2E8F0; font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color 0.15s, background 0.15s; } .ds-btn-sec:hover { background: #2E2E2E; border-color: #2DD4BF; color: #FFFFFF; } .ds-btn-sec:active { background: #1C1C1C; }"
+    },
+    {
+      "name": "Stepped Acetate Nav Tab",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Section-colored stepped tab along the left rail that extends flush into the 2px-bordered working sheet.",
+      "html": "<div class=\"ds-nav-stack\"><button class=\"ds-nav-tab ds-tab-android active\">Android</button><button class=\"ds-nav-tab ds-tab-airplay\">iPhone / iPad</button></div>",
+      "css": ".ds-nav-stack { display: flex; flex-direction: column; gap: 8px; width: 180px; } .ds-nav-tab { text-align: left; padding: 13px 16px; margin-left: 18px; border: 0; border-radius: 8px 0 0 8px; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.90; cursor: pointer; transition: margin-left 0.15s, opacity 0.15s; } .ds-nav-tab:hover { margin-left: 12px; opacity: 0.98; } .ds-nav-tab.active { margin-left: 6px; opacity: 1; font-weight: 700; } .ds-tab-android { background: #0E7C7B; } .ds-tab-airplay { background: #C24D18; }"
+    },
+    {
+      "name": "Focal Elevated Card",
+      "kind": "card",
+      "refersTo": "card-focal",
+      "description": "Flat-tonal elevated card holding the bilateral route strip and primary mode buttons.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-route\">Pixel 8 (USB) → PC Screen + Sound</div></div>",
+      "css": ".ds-card { background: #2E2E2E; border: 1px solid #3B3B3B; border-radius: 10px; padding: 22px; color: #E2E8F0; } .ds-route { display: inline-block; background: #232323; border: 1px solid #3B3B3B; border-radius: 8px; padding: 8px 12px; font-size: 13.5px; font-weight: 500; }"
+    },
+    {
+      "name": "Notice Banner",
+      "kind": "custom",
+      "description": "Full-bordered inline recovery banner for codec fallbacks, Android refusals, or AirPlay pre-flight issues.",
+      "html": "<div class=\"ds-notice\">Android older than 13 can't play sound on both; turn off the option to hear it on the PC.</div>",
+      "css": ".ds-notice { background: #2D2212; border: 1px solid #92400E; border-radius: 8px; padding: 10px 12px; color: #FDE68A; font-size: 13px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tabbed Dark Workbench",
+    "overview": "MirrorHub is a cross-platform desktop utility built on Avalonia 11 (net8.0-windows and net8.0) that pairs a calm, non-black dark-neutral workspace with stepped, color-coded section tabs inspired by physical reference divider boards. Every screen prioritizes an immediate connect-and-start workflow: opening the app reveals device readiness, the bilateral Phone-to-PC route, and one unmistakable primary action, while technical controls, device tools, and diagnostic logs remain tucked inside collapsible drawers.",
+    "keyCharacteristics": [
+      "Non-black Fluent-dark neutral surfaces layered from deep frame to elevated card without drop shadows.",
+      "Stepped colored navigation tabs along the left edge (Android, iPhone / iPad, Phone camera, Settings) beside a calm neutral 1px-bordered working sheet.",
+      "Generous 46px primary action buttons where only the single main action carries saturated section color, while neutral secondary buttons illuminate their borders in the section's bright tint on hover.",
+      "Progressive disclosure by default: Quality & Options, Connection & Tools, Advanced settings, and the Diagnostic log stay collapsed until needed."
+    ],
+    "rules": [
+      { "name": "The One Colored Action Rule", "body": "Within any view, only the single primary action button uses the saturated section fill. All secondary buttons remain neutral dark and communicate interactivity via bright border illumination on pointer hover.", "section": "colors" },
+      { "name": "The Stepped Tab Ownership Rule", "body": "Each top-level domain owns one saturated divider color on the left rail, while the working sheet stays neutral (#262626 with a subtle 1px #3B3B3B border).", "section": "colors" },
+      { "name": "The Connect-and-Start Surface Rule", "body": "The default viewport contains only connection state, the bilateral route strip, and primary Start/Audio/Stop controls. Multi-field configuration, device tools, and logs stay collapsed inside Expander drawers until expanded.", "section": "layout" },
+      { "name": "The Flat-Tonal Elevation Rule", "body": "Surfaces are flat at rest with zero drop shadows; depth steps up by lightness (#202020 -> #262626 -> #2E2E2E) and interactive affordance responds via crisp border illumination.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep every primary view focused on connection status, the Phone -> PC route, and the single colored Start action, tucking secondary options into collapsed Expanders.",
+      "Do override :pointerover, :pressed, and :disabled on /template/ ContentPresenter#PART_ContentPresenter in App.axaml so Avalonia FluentTheme never flashes grey on custom buttons.",
+      "Do use drawn vector Path geometry for all UI icons and named brush resources for all colors."
+    ],
+    "donts": [
+      "Don't color secondary buttons with saturated fills; keep them neutral dark with hover border illumination.",
+      "Don't use pure #000000 black backgrounds, drop shadows, one-sided border stripes on rounded boxes, or eyebrow kickers above headings.",
+      "Don't let FluentTheme default blue bleed into checkboxes, radio buttons, text-box focus rings, or list selections inside teal/orange/slate sections."
+    ]
+  }
+}
