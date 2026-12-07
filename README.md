@@ -27,8 +27,8 @@ MirrorHub is a desktop app for Windows and Linux that brings together two excell
 - **Audio only** mode: the iPhone's sound on the PC with no video window (Screen Mirroring, or the AirPlay icon of music/video apps)
 - **Several iPhones/iPads at the same time** (up to 4): each receiver has its own name (MirrorHub, MirrorHub 2…) and its own window
 - **Sound delay** to line up sound and picture, and a **lowest latency** mode for games
-- Quality presets (Full HD, 1440p, 4K), optional PIN, custom name, D3D12/D3D11 rendering, `.mp4` recording
-- Checks before starting: on Windows, if the network is Public or the firewall blocks the receiver, it offers to fix it (one administrator prompt); on Linux it checks avahi-daemon and firewalld and shows the commands to run
+- Quality presets (Full HD, 1440p, 4K), optional PIN (on Windows, an automatic one on public Wi-Fi), custom name, D3D12/D3D11 rendering, `.mp4` recording
+- Checks before starting: on Windows, if the firewall blocks the receiver, it offers to allow it (one administrator prompt; network settings are never changed); on Linux it checks avahi-daemon and firewalld and shows the commands to run
 - Clear status and error messages; falls back to the automatic renderer if the chosen one does not work on the PC
 
 **App**
@@ -66,8 +66,8 @@ scrcpy and adb are included. For iPhone/iPad install UxPlay from your distributi
 3. Select the device and click **▶ Start mirroring**.
 
 **iPhone / iPad**
-1. PC and iPhone on the same Wi-Fi network, set as a **Private** network in Windows.
-2. Tab **iPhone / iPad** → **▶ Start receiver**. The first time, accept the offer to set up the network/firewall (administrator prompt).
+1. PC and iPhone on the same Wi-Fi network.
+2. Tab **iPhone / iPad** → **▶ Start receiver**. The first time, accept the offer to allow the receiver in the Windows firewall (administrator prompt).
 3. On the iPhone: **Control Center → Screen Mirroring → MirrorHub**.
 
 For sound only, use **♪ Audio only** instead of Start receiver. For more iPhones/iPads at once, set *iPhones/iPads at the same time* under Options: each device picks a different name.

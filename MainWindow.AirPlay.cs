@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -30,6 +31,7 @@ public partial class MainWindow
         public bool Restarting;
         public string? Client;             // name of the connected iPhone/iPad
         public string Key = "";            // UxPlay.SettingsKey it was started with
+        public volatile bool PinArt;       // UxPlay is printing the PIN in big ASCII digits (kept out of the log)
         public readonly Queue<string> Tail = new();         // last output lines, shown when something fails
         public readonly List<string> EarlyLines = new();    // first lines before Ready, for early failure diagnosis
     }
@@ -44,6 +46,15 @@ public partial class MainWindow
     bool? _airStartNext;            // mode to start once every receiver has stopped (true = audio only)
     string? _airFailedStatus;       // red status shown when nothing is running after a failure
     bool _airSelectAgain;           // restarted for new settings while an iPhone/iPad was connected: it must pick the receiver again
+    bool _airPublicNetwork;         // Windows: the last check found a Public network (→ automatic PIN)
+    string? _airPin;                // PIN the running receivers ask for (null = none)
+    bool _airPinIsAuto;             // ... and it is the automatic one, shown in the status
+    Window? _pinWindow;             // big PIN, open while an iPhone/iPad is asking for it
+
+    // When the iPhone asks for the PIN, UxPlay prints "PAIR-PIN-START", the PIN in big ASCII digits
+    // (FIGlet "colossal": only these characters) and then the number.
+    static readonly Regex PinAskedLine = new(@"MUST NOW ENTER PIN = ""(\d+)""");
+    static readonly Regex PinArtLine = new(@"^[ 8dbPYo"".]+$");
 
     string LogPrefix(AirReceiver r) => _air.Count > 1 || r.Slot > 1 ? $"[AirPlay {r.Slot}] " : "[AirPlay] ";
 
@@ -77,6 +88,9 @@ public partial class MainWindow
             "free";
         var color = _air.Any(r => r.VideoBroken) ? Red : _air.Any(r => r.Restarting || !r.EverReady) ? Orange : Green;
 
+        // Public network: the receivers ask for the automatic PIN, so show it where the user looks.
+        var pinNote = _airPinIsAuto ? $"\nPublic network: the PIN is {_airPin} (the iPhone/iPad asks for it the first time)." : "";
+
         if (_air.Count == 1 && _air[0].Slot == 1)
         {
             var r = _air[0];
@@ -92,14 +106,14 @@ public partial class MainWindow
                     : _airSelectAgain
                         ? $"New settings applied. On the iPhone/iPad select it again: Control Center → Screen Mirroring → \"{r.Name}\""
                         : $"Ready. On the iPhone/iPad: Control Center → Screen Mirroring → \"{r.Name}\"";
-            SetAirStatus(text, color);
+            SetAirStatus(text + (r.Client == null ? pinNote : ""), color);
             return;
         }
 
         var header = (_airSelectAgain ? "New settings applied: select the receiver again. " : "") + (_airAudioOnly
             ? "Audio only. On each iPhone/iPad: Control Center → Screen Mirroring (or the AirPlay icon in a music app) → a free name:"
             : "On each iPhone/iPad: Control Center → Screen Mirroring → a free name:");
-        SetAirStatus(header + "\n" + string.Join("\n", _air.Select(r => $"   •  \"{r.Name}\": {State(r)}")), color);
+        SetAirStatus(header + "\n" + string.Join("\n", _air.Select(r => $"   •  \"{r.Name}\": {State(r)}")) + pinNote, color);
     }
 
     void ShowAirProblem(string text, params (string Label, Action Action)[] actions)
@@ -119,8 +133,54 @@ public partial class MainWindow
 
     void HideAirProblem() => AirProblem.IsVisible = false;
 
-    Task CheckAirPlayNetwork(bool interactive) =>
-        Os.RunAirPlayPreflightAsync(this, interactive, Log, ShowAirProblem, HideAirProblem, () => _airStatusColor != Red);
+    /// <summary>The automatic PIN in a big window when an iPhone/iPad asks for it (the user's own PIN they know).</summary>
+    void ShowPinWindow(AirReceiver r, string pin)
+    {
+        if (!_airPinIsAuto || !_air.Contains(r)) return;
+        ClosePinWindow();
+        var w = _pinWindow = PinWindow.Show(pin, r.Name);
+        w.Closed += (_, _) => { if (_pinWindow == w) _pinWindow = null; };
+        DispatcherTimer.RunOnce(() => { if (_pinWindow == w) w.Close(); }, TimeSpan.FromMinutes(3));
+    }
+
+    void ClosePinWindow() => _pinWindow?.Close();
+
+    async Task CheckAirPlayNetwork(bool interactive)
+    {
+        var pf = await Os.RunAirPlayPreflightAsync(this, interactive, Log, ShowAirProblem, HideAirProblem, () => _airStatusColor != Red);
+        if (pf.OnPublicNetwork is { } pub) _airPublicNetwork = pub;   // not known (no network yet): keep the last one
+    }
+
+    /// <summary>The PIN for the receivers (UxPlay.PinFor); saves the automatic one the first time it is made.</summary>
+    string? AirPin()
+    {
+        var before = _settings.AirPlayAutoPin;
+        var pin = UxPlay.PinFor(_settings, _airPublicNetwork);
+        if (_settings.AirPlayAutoPin != before) SaveSettings();
+        return pin;
+    }
+
+    /// <summary>
+    /// A laptop can change network while the receivers run (home → café): check again a few seconds after a
+    /// change, so that the automatic PIN and the firewall hint follow the network.
+    /// </summary>
+    void WatchAirPlayNetwork()
+    {
+        // Kept alive by the NetworkChange handler below (a static event).
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        timer.Tick += async (_, _) =>
+        {
+            timer.Stop();
+            if (!AirRunning || _airBusy || _airStartNext != null) return;
+            var wasPublic = _airPublicNetwork;
+            await CheckAirPlayNetwork(false);
+            if (_airPublicNetwork != wasPublic)
+                ApplyAirPlayChanges(_airPublicNetwork
+                    ? "AirPlay: now on a Public network, restarting the receivers so that they ask for a PIN."
+                    : "AirPlay: no longer on a Public network, restarting the receivers without the automatic PIN.");
+        };
+        NetworkChange.NetworkAddressChanged += (_, _) => Dispatcher.UIThread.Post(() => { timer.Stop(); timer.Start(); });
+    }
 
     async Task StartAirPlay(bool interactive = true, bool audioOnly = false)
     {
@@ -167,14 +227,31 @@ public partial class MainWindow
         _airAudioOnly = audioOnly;
         _airRecord = _settings.AirPlayRecord && !audioOnly && UxPlay.SupportsRecording();
         _airSink = audioOnly ? "auto" : _settings.AirPlayVideoSink;   // no renderer fallback without video
+        var pin = _airPin = AirPin();
+        _airPinIsAuto = pin != null && !UxPlay.IsValidPin(_settings.AirPlayPin);
+        if (_airPinIsAuto) Log("AirPlay: Public network and no PIN set: the receiver asks for an automatic PIN (shown in the iPhone / iPad tab).");
 
         for (var slot = 1; slot <= count; slot++)
         {
-            var r = new AirReceiver(slot, UxPlay.NameFor(_settings, slot)) { Key = UxPlay.SettingsKey(_settings, slot, audioOnly) };
-            var session = UxPlay.Create(_settings, slot, audioOnly, () => r.Ready);
+            var r = new AirReceiver(slot, UxPlay.NameFor(_settings, slot)) { Key = UxPlay.SettingsKey(_settings, slot, audioOnly, pin) };
+            var session = UxPlay.Create(_settings, slot, audioOnly, pin, () => r.Ready);
             session.Log += m =>
             {
                 if (m.Contains(UxPlay.ReadyLine)) r.Ready = true;
+                // The PIN goes in a window, not in the log (the log is sent to the developer).
+                if (m.Contains("PAIR-PIN-START")) r.PinArt = true;
+                else if (PinAskedLine.Match(m) is { Success: true } pin)
+                {
+                    r.PinArt = false;
+                    Log(LogPrefix(r) + "The iPhone/iPad asks for the PIN (shown on screen, not written to the log).");
+                    Dispatcher.UIThread.Post(() => ShowPinWindow(r, pin.Groups[1].Value));
+                    return;
+                }
+                else if (r.PinArt)
+                {
+                    if (m.Trim().Length == 0 || PinArtLine.IsMatch(m)) return;
+                    r.PinArt = false;
+                }
                 Log(LogPrefix(r) + m);
                 Dispatcher.UIThread.Post(() => OnAirPlayLog(r, m));
             };
@@ -222,6 +299,7 @@ public partial class MainWindow
         {
             r.Client = m.Groups[1].Value;
             _airSelectAgain = false;
+            ClosePinWindow();
             UpdateAirStatus();
             Notify(_settings.Notify.AirPlayClient, "iPhone / iPad connected", $"{r.Client} ({m.Groups[2].Value}) → \"{r.Name}\"");
             if (!_airAudioOnly)
@@ -238,6 +316,7 @@ public partial class MainWindow
     async void OnAirPlayEnded(AirReceiver r, bool unexpected)
     {
         _air.Remove(r);
+        if (_air.Count == 0) ClosePinWindow();
         if (_air.Count == 0 && _airStartNext == null) _airSelectAgain = false;
         if (_airRecord && r.EverReady) Notify(_settings.Notify.FileSaved, "AirPlay recording saved", _settings.OutputDir, OpenOutputFolder);
         if (_airStartNext is { } next)
@@ -286,16 +365,20 @@ public partial class MainWindow
             ("Try again", () => _ = StartAirPlay(audioOnly: _airAudioOnly)), ("Copy log", CopyLog));
     }
 
-    /// <summary>Restarts the receivers when a settings change alters how they run (quality, name, number…).</summary>
-    void ApplyAirPlayChanges()
+    /// <summary>
+    /// Restarts the receivers when a settings change alters how they run (quality, name, number, PIN…),
+    /// or when the automatic PIN comes or goes with the network type.
+    /// </summary>
+    void ApplyAirPlayChanges(string? reason = null)
     {
         if (!AirRunning || _airBusy || _airStartNext != null) return;
         if (_settings.AirPlayPin.Length > 0 && !UxPlay.IsValidPin(_settings.AirPlayPin)) return;   // still typing it
+        var pin = AirPin();
         if (_air.Count == UxPlay.ReceiverCount(_settings) &&
-            _air.All(r => r.Key == UxPlay.SettingsKey(_settings, r.Slot, _airAudioOnly))) return;
+            _air.All(r => r.Key == UxPlay.SettingsKey(_settings, r.Slot, _airAudioOnly, pin))) return;
 
         var connected = _air.FirstOrDefault(r => r.Client != null);
-        Log("AirPlay: settings changed, restarting the receivers with the new settings." +
+        Log((reason ?? "AirPlay: settings changed, restarting the receivers with the new settings.") +
             (connected != null ? $" If the mirroring does not resume, select \"{connected.Name}\" again on the iPhone/iPad." : ""));
         _airSelectAgain = connected != null;
         _airStartNext = _airAudioOnly;
@@ -320,12 +403,29 @@ public partial class MainWindow
 
     void AirStop_Click(object? sender, RoutedEventArgs e) { _airStartNext = null; StopAllAir(); }
 
+    void ForgetPaired_Click(object? sender, RoutedEventArgs e)
+    {
+        try { UxPlay.ForgetPairings(); }
+        catch (Exception ex) { Log("Could not forget the paired iPhones/iPads: " + ex.Message); return; }
+        // iOS saves the code of each receiver and types it by itself: a new automatic PIN is needed too.
+        _settings.AirPlayAutoPin = "";
+        SaveSettings();
+        Log("Paired iPhones/iPads forgotten, and a new automatic PIN will be made: they will have to type it again.");
+        // The receivers read their key and register only when they start.
+        if (AirRunning && _airPin != null && _airStartNext == null)
+        {
+            Log("AirPlay: restarting the receivers.");
+            _airStartNext = _airAudioOnly;
+            StopAllAir();
+        }
+    }
+
     async void Firewall_Click(object? sender, RoutedEventArgs e)
     {
         if (Tools.UxPlay == null) { ShowAirProblem(Tools.MissingUxPlayHint); return; }
-        if (await UxPlay.FixAsync([], firewall: true))
+        if (await UxPlay.AllowInFirewallAsync())
         {
-            Log("Firewall rule \"MirrorHub AirPlay (UxPlay)\" set (Private networks only).");
+            Log($"Firewall rule \"{UxPlay.FirewallRule}\" set (all network types; network settings unchanged).");
             await CheckAirPlayNetwork(false);
         }
         else Log("Firewall setup cancelled.");

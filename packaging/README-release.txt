@@ -17,10 +17,12 @@ ANDROID
    Audio forwarding needs Android 11+, the camera feature needs Android 12+.
 
 IPHONE / IPAD
-1. PC and iPhone on the same Wi-Fi network, set as "Private" in Windows.
+1. PC and iPhone on the same Wi-Fi network.
 2. In MirrorHub, tab "iPhone / iPad": click "Start receiver". The first time it offers
-   to set up the network and the firewall: click Yes and accept the admin prompt.
+   to allow the receiver in the Windows firewall: click Yes and accept the admin prompt.
+   Your network settings are not changed.
 3. On the iPhone: Control Center -> Screen Mirroring -> MirrorHub.
+   On public Wi-Fi (cafe, hotel) the iPhone asks for a PIN the first time: MirrorHub shows it.
 
 PROBLEMS?
 Click "Copy log" (bottom right) and paste it in a message to the developer.

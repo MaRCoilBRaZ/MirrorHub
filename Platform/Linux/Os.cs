@@ -173,11 +173,7 @@ static class Os
     {
         yield return "-p";
         yield return (7000 + 3 * (slot - 1)).ToString();
-        if (hasValidPin)
-        {
-            yield return "-key";
-            yield return Path.Combine(receiverDir, "uxplay.pem");
-        }
+        // -key / -reg with a PIN: added for every OS by UxPlay.Args.
     }
 
     static bool _uxPlayVersionChecked;
@@ -253,12 +249,14 @@ static class Os
     }
 
     public static Task<UxPlay.Preflight> CheckAirPlayNetworkAsync() =>
-        Task.FromResult(new UxPlay.Preflight([], true, ""));
+        Task.FromResult(NoPreflight);
 
-    public static Task<bool> FixAirPlayNetworkAsync(IEnumerable<string> makePrivate, bool firewall) =>
-        Task.FromResult(true);
+    // Linux has no Public/Private network type: no automatic PIN.
+    static readonly UxPlay.Preflight NoPreflight = new(true, "", null);
 
-    public static async Task RunAirPlayPreflightAsync(
+    public static Task<bool> AllowAirPlayInFirewallAsync() => Task.FromResult(true);
+
+    public static async Task<UxPlay.Preflight> RunAirPlayPreflightAsync(
         Window owner,
         bool interactive,
         Action<string> log,
@@ -272,7 +270,7 @@ static class Os
         var fw = await TryRunAsync("firewall-cmd", "--state");
         var firewalldRunning = fw.Ran && fw.Out.Split('\n').Any(l => l.Trim() == "running");
 
-        if (!avahiDown && !firewalldRunning) return;
+        if (!avahiDown && !firewalldRunning) return NoPreflight;
 
         var cmds = new List<string>();
         if (avahiDown)
@@ -290,6 +288,7 @@ static class Os
         log("[AirPlay] " + string.Join(" | ", cmds));
         if (interactive)
             await MessageDialog.ShowAsync(owner, msg, "MirrorHub");
+        return NoPreflight;
     }
 
     public static (string Status, string Problem)? DiagnoseAirPlayFailure(IReadOnlyList<string> earlyLines, IReadOnlyCollection<string> tail)

@@ -80,7 +80,8 @@ public partial class MainWindow : Window
 
         StartAtLoginCheck.Content = Os.StartAtLoginLabel;
         MinimizedAtLogonItem.Content = OperatingSystem.IsWindows() ? "Only when started by Windows" : "Only when started at login";
-        FirewallPanel.IsVisible = Os.HasFirewallSetup;
+        FirewallButton.IsVisible = Os.HasFirewallSetup;
+        if (OperatingSystem.IsWindows()) WatchAirPlayNetwork();   // Public network → automatic PIN
         AirAdvancedHint.Text = Os.AirPlayAdvancedHint;
         SettingsPathHint.Text = $"Options apply immediately. Settings are stored in {Os.SettingsPathHint}.";
 

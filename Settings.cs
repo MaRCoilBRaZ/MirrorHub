@@ -115,7 +115,8 @@ public sealed class Settings
 
     // iPhone / iPad (AirPlay receiver)
     public string AirPlayName { get; set; } = "MirrorHub";
-    public string AirPlayPin { get; set; } = "";       // 4 digits, empty = no PIN
+    public string AirPlayPin { get; set; } = "";       // 4 digits, empty = no PIN (automatic one on Public networks)
+    public string AirPlayAutoPin { get; set; } = "";   // made the first time it is needed (UxPlay.PinFor)
     public string AirPlayResolution { get; set; } = "1920x1080@60";
     public int AirPlayFps { get; set; } = 60;
     public bool AirPlayH265 { get; set; }

@@ -456,7 +456,7 @@
 
                                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Renderer" Classes="Lbl"/>
                                         <ComboBox Grid.Row="1" Grid.Column="1" x:Name="AirSinkBox" SelectedItem="{Binding AirPlayVideoSink}"/>
-                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="PIN (4 digits, empty = none)" Classes="Lbl"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="PIN (4 digits, optional)" Classes="Lbl"/>
                                         <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding AirPlayPin, UpdateSourceTrigger=LostFocus}" MaxLength="4"/>
                                     </Grid>
 
@@ -467,7 +467,9 @@
 
                                     <WrapPanel x:Name="FirewallPanel">
                                         <Button x:Name="FirewallButton" Content="Set up firewall again" Classes="Secondary"
-                                                Click="Firewall_Click"/>
+                                                Click="Firewall_Click" Margin="0,0,12,0"/>
+                                        <Button Content="Forget paired iPhones/iPads" Classes="Secondary" Click="ForgetPaired_Click"
+                                                ToolTip.Tip="iPhones and iPads that already typed the PIN will have to type it again. The automatic PIN changes; if you set your own PIN, change it too (iPhones remember the code)."/>
                                     </WrapPanel>
 
                                     <TextBlock x:Name="AirAdvancedHint" Classes="Hint"/>

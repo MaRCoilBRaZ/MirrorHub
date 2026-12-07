@@ -87,6 +87,65 @@ static class MessageDialog
     }
 }
 
+/// <summary>
+/// The PIN the iPhone/iPad asks for, in big digits and always on top: it opens when the iPhone asks,
+/// also with MirrorHub hidden in the tray. The caller closes it once the iPhone connects.
+/// </summary>
+static class PinWindow
+{
+    public static Window Show(string pin, string receiver)
+    {
+        var digits = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var c in pin)
+        {
+            var digit = new TextBlock
+            {
+                Text = c.ToString(), FontSize = 64, FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            };
+            digit.SetResource(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+            var box = new Border { Width = 84, Height = 104, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), Child = digit };
+            box.SetResource(Border.BackgroundProperty, "BgBadgeBrush");
+            box.SetResource(Border.BorderBrushProperty, "AirPlayGlowBrush");
+            digits.Children.Add(box);
+        }
+
+        var title = new TextBlock
+        {
+            Text = "Type this code on your iPhone / iPad", FontSize = 22, FontWeight = FontWeight.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
+        };
+        title.SetResource(TextBlock.ForegroundProperty, "TextPrimaryBrush");
+        var hint = new TextBlock
+        {
+            Text = $"\"{receiver}\" is on a public network, so it asks for a code the first time an iPhone / iPad connects. " +
+                   "This window closes by itself once it is connected.",
+            FontSize = 14, MaxWidth = 440, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        hint.SetResource(TextBlock.ForegroundProperty, "TextMutedBrush");
+
+        var ok = new Button { Content = "OK", IsDefault = true, IsCancel = true, MinWidth = 110, HorizontalAlignment = HorizontalAlignment.Center };
+        ok.Classes.Add("DialogPrimary");
+
+        var win = new Window
+        {
+            Title = "MirrorHub - AirPlay code",
+            Icon = DialogHelpers.LoadAppIcon(),
+            SizeToContent = SizeToContent.WidthAndHeight,
+            CanResize = false,
+            MinWidth = 480,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Topmost = true,
+            Content = new StackPanel { Margin = new Thickness(32, 28), Spacing = 22, Children = { title, digits, hint, ok } },
+        };
+        ok.Click += (_, _) => win.Close();
+        win.Show();
+        win.Activate();
+        return win;
+    }
+}
+
 /// <summary>Minimal modal text input.</summary>
 static class Prompt
 {

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
 namespace MirrorHub;
@@ -49,7 +50,8 @@ static class UxPlay
             log($"[AirPlay] UxPlay {v.Text} does not support recording (needs 1.73 or newer): option ignored.");
     }
 
-    public static WatchedProcess Create(Settings s, int slot, bool audioOnly, Func<bool> restartOnCrash)
+    /// <param name="pin">From <see cref="PinFor"/>: null = no PIN.</param>
+    public static WatchedProcess Create(Settings s, int slot, bool audioOnly, string? pin, Func<bool> restartOnCrash)
     {
         // Per-receiver folder: used for HOME on Windows and -key / gst-registry on Linux.
         var home = ReceiverDir(slot);
@@ -71,7 +73,7 @@ static class UxPlay
             env["GST_PLUGIN_SCANNER_1_0"] = Path.Combine(root, "libexec", "gstreamer-1.0", Os.Exe("gst-plugin-scanner"));
             env["GST_REGISTRY_1_0"] = Path.Combine(home, "gst-registry.bin");
         }
-        return new WatchedProcess(Tools.UxPlay!, () => Args(s, slot, audioOnly, home), restartOnCrash, env);
+        return new WatchedProcess(Tools.UxPlay!, () => Args(s, slot, audioOnly, pin, home), restartOnCrash, env);
     }
 
     /// <summary>UxPlay prints this once it is listening.</summary>
@@ -79,29 +81,68 @@ static class UxPlay
 
     public const int MaxFps = 60;
 
+    const string KeyFile = "uxplay.pem", RegisterFile = "uxplay.register";
+
+    /// <summary>Forgets the iPhones/iPads paired with a PIN, for every receiver: they will have to type it again.</summary>
+    public static int ForgetPairings()
+    {
+        var deleted = 0;
+        for (var slot = 1; slot <= MaxReceivers; slot++)
+            foreach (var f in new[] { KeyFile, RegisterFile })
+            {
+                var path = Path.Combine(ReceiverDir(slot), f);
+                if (!File.Exists(path)) continue;
+                File.Delete(path);
+                deleted++;
+            }
+        return deleted;
+    }
+
     public static bool IsValidPin(string? pin) => pin != null && Regex.IsMatch(pin, @"^\d{4}$") && pin != "0000";
+
+    /// <summary>
+    /// The PIN the receivers ask for: the user's own; without one, on a Public network (café, hotel…) an automatic
+    /// one, made once and kept in the settings, so that strangers on the same Wi-Fi cannot use the receiver.
+    /// The iPhone asks for it only the first time: UxPlay keeps its key and the paired iPhones in files (-key, -reg).
+    /// </summary>
+    public static string? PinFor(Settings s, bool onPublicNetwork)
+    {
+        if (IsValidPin(s.AirPlayPin)) return s.AirPlayPin;
+        if (!onPublicNetwork) return null;
+        if (!IsValidPin(s.AirPlayAutoPin))
+            s.AirPlayAutoPin = RandomNumberGenerator.GetInt32(1, 10000).ToString("D4");   // 0001-9999
+        return s.AirPlayAutoPin;
+    }
 
     /// <summary>
     /// The options a receiver runs with, to tell whether a settings change needs a restart: the same arguments
     /// as the launch, without the recording file name.
     /// </summary>
-    public static string SettingsKey(Settings s, int slot, bool audioOnly) =>
-        string.Join('\n', Args(s, slot, audioOnly, ReceiverDir(slot), forKey: true));
+    public static string SettingsKey(Settings s, int slot, bool audioOnly, string? pin) =>
+        string.Join('\n', Args(s, slot, audioOnly, pin, ReceiverDir(slot), forKey: true));
 
-    static IEnumerable<string> Args(Settings s, int slot, bool audioOnly, string receiverDir, bool forKey = false)
+    static IEnumerable<string> Args(Settings s, int slot, bool audioOnly, string? pin, string receiverDir, bool forKey = false)
     {
-        var hasPin = IsValidPin(s.AirPlayPin);
+        var hasPin = pin != null;
         yield return "-n"; yield return NameFor(s, slot);
         yield return "-nh";
         if (slot > 1) { yield return "-m"; yield return MacFor(slot); }
         foreach (var extra in Os.UxPlayExtraArgs(slot, receiverDir, hasPin)) yield return extra;
+        if (hasPin)
+        {
+            // Own key and register of the iPhones that typed the PIN, in files: without -reg UxPlay lets in any
+            // client that says it is already paired, and deleting both files (ForgetPairings) makes every
+            // iPhone type the PIN again.
+            yield return "-key"; yield return Path.Combine(receiverDir, KeyFile);
+            yield return "-reg"; yield return Path.Combine(receiverDir, RegisterFile);
+        }
         if (audioOnly)
         {
             // No window: in Screen Mirroring the iPhone sends only 1 frame/s, which is not shown;
             // AirPlay audio from a music app (Apple Lossless) works as usual.
             yield return "-vs"; yield return "0";
             if (s.AirPlayNoHold) yield return "-nohold";
-            if (hasPin) { yield return "-pin"; yield return s.AirPlayPin; }
+            if (hasPin) { yield return "-pin"; yield return pin!; }
             yield break;
         }
         yield return "-s"; yield return s.AirPlayResolution;
@@ -117,7 +158,7 @@ static class UxPlay
             yield return "-vsync"; yield return Math.Clamp(s.AirPlayAudioDelayMs, -999, 999).ToString();
         }
         if (s.AirPlayNoHold) yield return "-nohold";
-        if (hasPin) { yield return "-pin"; yield return s.AirPlayPin; }
+        if (hasPin) { yield return "-pin"; yield return pin!; }
         if (s.AirPlayRecord && SupportsRecording())
         {
             yield return "-mp4";
@@ -130,11 +171,13 @@ static class UxPlay
         }
     }
 
-    /// <summary>What could stop the iPhone from finding this PC.</summary>
-    public sealed record Preflight(List<string> PublicNetworks, bool FirewallOk, string Networks);
+    /// <summary>
+    /// What could stop the iPhone from finding this PC: only the firewall, network settings are never changed.
+    /// OnPublicNetwork (Windows): the network is Public, so the automatic PIN is used; null = not known.
+    /// </summary>
+    public sealed record Preflight(bool FirewallOk, string Networks, bool? OnPublicNetwork);
 
     public static Task<Preflight> CheckAsync() => Os.CheckAirPlayNetworkAsync();
 
-    public static Task<bool> FixAsync(IEnumerable<string> makePrivate, bool firewall) =>
-        Os.FixAirPlayNetworkAsync(makePrivate, firewall);
+    public static Task<bool> AllowInFirewallAsync() => Os.AllowAirPlayInFirewallAsync();
 }

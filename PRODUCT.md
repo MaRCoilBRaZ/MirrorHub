@@ -12,7 +12,7 @@ Primary users are everyday Windows and Linux PC users who want to see or hear th
 
 ## Product Purpose
 
-MirrorHub brings two open-source mirroring engines—`scrcpy` for Android and `UxPlay` for iPhone/iPad—behind one clean, free desktop app on Windows and Linux. Success means a first-time user can connect an Android phone (USB or Wi-Fi QR/code) or select MirrorHub from iPhone Screen Mirroring and start mirroring or audio-only in seconds, with clear status and guided recovery when something blocks the connection (network profile, firewall, USB permissions, unsupported codec), while every advanced capability remains reachable without cluttering the main view.
+MirrorHub brings two open-source mirroring engines—`scrcpy` for Android and `UxPlay` for iPhone/iPad—behind one clean, free desktop app on Windows and Linux. Success means a first-time user can connect an Android phone (USB or Wi-Fi QR/code) or select MirrorHub from iPhone Screen Mirroring and start mirroring or audio-only in seconds, with clear status and guided recovery when something blocks the connection (firewall, USB permissions, unsupported codec), while every advanced capability remains reachable without cluttering the main view.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ A single, free, open-source (GPL-3.0), portable desktop hub for both Android and
 
 - **Redesign scope:** Full UI redesign of the current desktop app (`MainWindow`, `CameraWindow`, and modal dialogs: `MessageDialog`, `Prompt`, `AppPicker`, QR pairing dialog) while keeping the external `scrcpy` and `UxPlay` engines and preserving every existing capability and behavior.
 - **Android (`scrcpy` / `adb`):** USB and Wi-Fi mirroring (H.264 / H.265 / AV1 with automatic hardware-encoder fallback), quality presets (Balanced, Low latency, Best quality, Weak Wi-Fi + Custom), Audio only (Android 11+), Sound on both phone and PC (Android 13+, device-only fallback on older SDKs), mouse/keyboard control, `.mkv` recording, screenshots, QR/6-digit wireless pairing, one-click USB → Wi-Fi switch, per-device profiles with auto-mirror on connect, auto-reconnect, drag-and-drop APK install & file transfer, app launcher, Phone camera window (Android 12+, front/back, zoom, rotation, flip, mic, torch, OBS-ready).
-- **iPhone / iPad (`UxPlay`):** AirPlay screen mirroring up to 4K (H.265), Audio only mode, 1–4 simultaneous receivers (`MirrorHub`, `MirrorHub 2`…), quality presets (Full HD, 1440p, 4K + Custom), Sound delay (ms) and Lowest latency (games), optional 4-digit PIN, custom receiver name, `.mp4` recording, renderer selection with automatic fallback, pre-flight network/firewall checks with guided one-click fix on Windows and exact commands on Linux.
+- **iPhone / iPad (`UxPlay`):** AirPlay screen mirroring up to 4K (H.265), Audio only mode, 1–4 simultaneous receivers (`MirrorHub`, `MirrorHub 2`…), quality presets (Full HD, 1440p, 4K + Custom), Sound delay (ms) and Lowest latency (games), optional 4-digit PIN (automatic on Public networks on Windows), custom receiver name, `.mp4` recording, renderer selection with automatic fallback, pre-flight network/firewall checks with guided one-click fix on Windows and exact commands on Linux.
 - **App-wide:** Live-apply settings (restarts active mirror/receiver 1 s after edits), notification-area tray menu including Restart, per-event desktop notifications, customizable global hotkeys (Windows) / copyable CLI commands (Linux), output folder picker, diagnostic log with Copy log.
 - **Binding product constraints:**
   - UI language is English.
@@ -57,6 +57,6 @@ A single, free, open-source (GPL-3.0), portable desktop hub for both Android and
 
 1. **Connect and start first:** Opening the app should lead directly to connecting a device and starting mirroring or audio—never to a wall of configuration fields.
 2. **Progressive disclosure over feature removal:** Every advanced parameter, profile, tool, and diagnostic log stays available and intact, but tucked behind clear secondary entry points so first-time users never feel overwhelmed.
-3. **Guided recovery when things block:** Network profiles, firewalls, USB permissions, missing encoders, and disconnected states explain what happened in plain language and put the fix right next to the message.
+3. **Guided recovery when things block:** Firewalls, USB permissions, missing encoders, and disconnected states explain what happened in plain language and put the fix right next to the message.
 4. **Honest live state:** Whether a phone is plugged in, mirroring, playing audio-only, waiting for AirPlay, or restarting after a settings change should be legible at a glance.
 5. **Quiet companion when not needed:** MirrorHub is meant to stay out of the way in the tray and vanish into the task once mirroring is running.
