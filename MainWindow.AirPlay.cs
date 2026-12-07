@@ -12,10 +12,11 @@ namespace MirrorHub;
 /// </summary>
 public partial class MainWindow
 {
-    static readonly IBrush Gray = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0));
-    static readonly IBrush Orange = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
-    static readonly IBrush Green = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
-    static readonly IBrush Red = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
+    // Palette keys (App.axaml), so the status follows the light / dark theme.
+    const string Gray = "TextMutedBrush";
+    const string Orange = "StatusWarningBrush";
+    const string Green = "StatusSuccessBrush";
+    const string Red = "StatusErrorBrush";
 
     /// <summary>One running uxplay process.</summary>
     sealed class AirReceiver(int slot, string name)
@@ -46,10 +47,13 @@ public partial class MainWindow
 
     string LogPrefix(AirReceiver r) => _air.Count > 1 || r.Slot > 1 ? $"[AirPlay {r.Slot}] " : "[AirPlay] ";
 
-    void SetAirStatus(string text, IBrush color)
+    string _airStatusColor = Gray;
+
+    void SetAirStatus(string text, string color)
     {
         AirStatus.Text = text;
-        AirStatus.Foreground = color;
+        _airStatusColor = color;
+        AirStatus.SetResource(TextBlock.ForegroundProperty, color);
     }
 
     /// <summary>Status line(s) from the state of every receiver.</summary>
@@ -116,7 +120,7 @@ public partial class MainWindow
     void HideAirProblem() => AirProblem.IsVisible = false;
 
     Task CheckAirPlayNetwork(bool interactive) =>
-        Os.RunAirPlayPreflightAsync(this, interactive, Log, ShowAirProblem, HideAirProblem, () => AirStatus.Foreground != Red);
+        Os.RunAirPlayPreflightAsync(this, interactive, Log, ShowAirProblem, HideAirProblem, () => _airStatusColor != Red);
 
     async Task StartAirPlay(bool interactive = true, bool audioOnly = false)
     {

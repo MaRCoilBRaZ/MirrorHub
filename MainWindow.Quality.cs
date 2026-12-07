@@ -77,8 +77,12 @@ public partial class MainWindow
     RadioButton AddChoice(Panel parent, string group, string name, string description, Action? apply)
     {
         var tb = new TextBlock { TextWrapping = TextWrapping.Wrap };
-        tb.Inlines!.Add(new Run(name) { FontWeight = FontWeight.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)) });
-        tb.Inlines.Add(new Run("  —  " + description) { Foreground = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0)) });
+        var title = new Run(name) { FontWeight = FontWeight.SemiBold };
+        var desc = new Run("  —  " + description);
+        title.SetResource(TextElement.ForegroundProperty, "TextPrimaryBrush");
+        desc.SetResource(TextElement.ForegroundProperty, "TextMutedBrush");
+        tb.Inlines!.Add(title);
+        tb.Inlines.Add(desc);
 
         var radio = new RadioButton
         {

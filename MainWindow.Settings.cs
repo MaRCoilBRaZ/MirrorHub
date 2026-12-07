@@ -61,6 +61,46 @@ public partial class MainWindow
         DataContext = _settings;
     }
 
+    // ---------- light / dark theme ----------
+
+    static readonly Geometry SunIcon = Geometry.Parse(
+        "M 12,8 A 4,4 0 1 1 11.99,8 Z M 12,2 L 12,4 M 12,20 L 12,22 M 2,12 L 4,12 M 20,12 L 22,12 " +
+        "M 4.93,4.93 L 6.34,6.34 M 17.66,17.66 L 19.07,19.07 M 4.93,19.07 L 6.34,17.66 M 17.66,6.34 L 19.07,4.93");
+    static readonly Geometry MoonIcon = Geometry.Parse("M 21,12.79 A 9,9 0 1 1 11.21,3 A 7,7 0 0 0 21,12.79 Z");
+
+    void InitTheme()
+    {
+        AppTheme.Apply(_settings.ThemeMode);
+        ThemeModeBox.SelectedIndex = (int)_settings.ThemeMode;
+        if (Application.Current is { } app) app.ActualThemeVariantChanged += (_, _) => UpdateThemeButton();
+        UpdateThemeButton();
+    }
+
+    void SetThemeMode(ThemeMode mode)
+    {
+        if (_settings.ThemeMode == mode) return;
+        _settings.ThemeMode = mode;
+        AppTheme.Apply(mode);
+        ThemeModeBox.SelectedIndex = (int)mode;
+        SaveSettings();
+    }
+
+    // The button shows where it leads: a sun in dark mode, a moon in light mode.
+    void UpdateThemeButton()
+    {
+        var dark = AppTheme.IsDark;
+        ThemeIconPath.Data = dark ? SunIcon : MoonIcon;
+        ToolTip.SetTip(ThemeToggleBtn, dark ? "Switch to light theme" : "Switch to dark theme");
+    }
+
+    void ToggleTheme_Click(object? sender, RoutedEventArgs e) =>
+        SetThemeMode(AppTheme.IsDark ? ThemeMode.Light : ThemeMode.Dark);
+
+    void ThemeMode_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeModeBox.SelectedIndex >= 0) SetThemeMode((ThemeMode)ThemeModeBox.SelectedIndex);
+    }
+
     // ---------- global hotkeys ----------
 
     void RegisterHotkeys()
@@ -105,7 +145,7 @@ public partial class MainWindow
             var box = new TextBox { IsReadOnly = true, Cursor = new Cursor(StandardCursorType.Hand), Tag = id };
             box.AddHandler(KeyDownEvent, HotkeyBox_KeyDown, RoutingStrategies.Tunnel);
             // While editing, global hotkeys are released so the pressed combination reaches the box.
-            box.GotFocus += (_, _) => { _hotkeys.Clear(); box.Background = new SolidColorBrush(Color.FromRgb(0x3B, 0x33, 0x1E)); };
+            box.GotFocus += (_, _) => { _hotkeys.Clear(); box.SetResource(BackgroundProperty, "HotkeyEditingBrush"); };
             box.LostFocus += (_, _) => { box.ClearValue(BackgroundProperty); RegisterHotkeys(); };
             var clear = new Button { Content = "Remove", Margin = new Thickness(6, 0, 0, 6) };
             clear.Classes.Add("Secondary");

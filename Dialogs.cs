@@ -28,7 +28,6 @@ static class MessageDialog
         {
             Text = text,
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
             MaxWidth = 490,
         };
 
@@ -103,7 +102,7 @@ static class Prompt
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = new StackPanel { Margin = new Thickness(18), Children = { new TextBlock { Text = label, Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)) }, box, ok } },
+            Content = new StackPanel { Margin = new Thickness(18), Children = { new TextBlock { Text = label }, box, ok } },
         };
         ok.Click += (_, _) => win.Close(box.Text?.Trim() ?? "");
         win.KeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; win.Close(null); } };
@@ -117,7 +116,8 @@ static class AppPicker
 {
     public static async Task<AndroidApp?> PickAsync(Window owner, Device device)
     {
-        var status = new TextBlock { Text = "Loading apps (this may take a few seconds)…", Margin = new Thickness(0, 0, 0, 8), Foreground = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0)) };
+        var status = new TextBlock { Text = "Loading apps (this may take a few seconds)…", Margin = new Thickness(0, 0, 0, 8) };
+        status.SetResource(TextBlock.ForegroundProperty, "TextMutedBrush");
         var filter = new TextBox { Margin = new Thickness(0, 0, 0, 8), IsEnabled = false };
         var list = new ListBox { Height = 380 };
         var ok = new Button { Content = "Launch", IsDefault = true, MinWidth = 100, Margin = new Thickness(0, 10, 8, 0) };
@@ -138,7 +138,7 @@ static class AppPicker
                 Children =
                 {
                     status,
-                    new TextBlock { Text = "Search:", Margin = new Thickness(0, 0, 0, 4), Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)) },
+                    new TextBlock { Text = "Search:", Margin = new Thickness(0, 0, 0, 4) },
                     filter,
                     list,
                     new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } },

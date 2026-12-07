@@ -121,7 +121,9 @@ components:
 
 MirrorHub is a cross-platform desktop utility built on Avalonia 11 (`net8.0-windows` and `net8.0`) that pairs a calm, non-black dark-neutral workspace with stepped, color-coded section tabs inspired by physical reference divider boards. Every screen prioritizes an immediate connect-and-start workflow: opening the app reveals device readiness, the bilateral Phone-to-PC route, and one unmistakable primary action, while technical controls, device tools, and diagnostic logs remain tucked inside collapsible drawers.
 
-The system refuses both neon gamer dashboards and flat, form-heavy configuration walls. Future Light/Dark theme switching will preserve every named brush resource key defined in `App.axaml` via Avalonia `ThemeDictionaries`, keeping contrast, spacing, and section identity intact across both appearances.
+The system refuses both neon gamer dashboards and flat, form-heavy configuration walls.
+
+**Light / Dark themes.** The user picks *Same as system*, *Light* or *Dark* (Settings → Appearance, or the sun/moon button next to "Diagnostic log"); Dark is the default. Every themed brush is defined twice in the `ThemeDictionaries` of `App.axaml` under the same key, and every reference is a `DynamicResource`, so the theme switches live. The hex values in this document describe the Dark palette. The Light palette uses light neutral surfaces (`#F0F0F0` ground, `#FAFAFA` sheet, `#FFFFFF` cards), dark slate ink (`#0F172A` / `#1E293B` / `#52606F`), darker section glows so accent text stays readable (`#0F766E`, `#C2410C`, `#1D4ED8`, `#475569`) and pale banners (amber `#FEF3C7`, red `#FEE2E2`). Section accent fills are the same in both themes. Colors set from C# go through `AppTheme.SetResource` (`Theme.cs`), never a hard-coded brush.
 
 **Key Characteristics:**
 - Non-black Fluent-dark neutral surfaces layered from deep frame to elevated card without drop shadows.

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography;
 using Avalonia;
@@ -16,10 +16,6 @@ namespace MirrorHub;
 
 public sealed record DeviceItem(Device Device, bool Mirroring, bool AudioOnly, bool HasProfile)
 {
-    static readonly IBrush ActiveBrush = new SolidColorBrush(Color.FromRgb(0x2D, 0xD4, 0xBF));
-    static readonly IBrush ReadyBrush = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
-    static readonly IBrush WarnBrush = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
-
     public string TitleLine =>
         Device.Model + (AudioOnly ? "  ·  Audio only" : Mirroring ? "  ·  Mirroring" : "");
 
@@ -29,9 +25,9 @@ public sealed record DeviceItem(Device Device, bool Mirroring, bool AudioOnly, b
         (Device.State != "device" ? $"  ·  {Device.State}" : "") +
         $"  ·  {Device.Serial}";
 
-    public IBrush StatusBrush =>
-        Device.State != "device" ? WarnBrush :
-        Mirroring ? ActiveBrush : ReadyBrush;
+    // Status dot colors: Ellipse.DeviceDot styles in App.axaml.
+    public bool IsWarn => Device.State != "device";
+    public bool IsActive => !IsWarn && Mirroring;
 
     public string Label => $"{TitleLine} ({SubLine})";
 }
@@ -93,6 +89,7 @@ public partial class MainWindow : Window
 
         DataContext = _settings;
         MinimizedModeBox.SelectedIndex = (int)_settings.MinimizedMode;
+        InitTheme();
         BuildQualityChoices();
         RebuildProfiles(null);
         InitCamera();
@@ -145,10 +142,11 @@ public partial class MainWindow : Window
 
     static readonly Geometry ChevronRight = Geometry.Parse("M 3,2 L 8,6 L 3,10");
     static readonly Geometry ChevronDown = Geometry.Parse("M 2,4 L 6,9 L 10,4");
-    static readonly IBrush DotMutedBrush = new SolidColorBrush(Color.FromRgb(0xA3, 0xB0, 0xC0));
-    static readonly IBrush DotReadyBrush = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
-    static readonly IBrush DotWarnBrush = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
-    static readonly IBrush DotActiveBrush = new SolidColorBrush(Color.FromRgb(0x2D, 0xD4, 0xBF));
+    // Palette keys (App.axaml), so the dot follows the light / dark theme.
+    const string DotMutedBrush = "TextMutedBrush";
+    const string DotReadyBrush = "StatusSuccessBrush";
+    const string DotWarnBrush = "StatusWarningBrush";
+    const string DotActiveBrush = "StatusActiveBrush";
 
     void SelectSection(string section)
     {
@@ -200,7 +198,7 @@ public partial class MainWindow : Window
             AndroidReadyStage.IsVisible = false;
             AndroidTitle.Text = "Connect your Android phone";
             AndroidStatusText.Text = "No device connected";
-            AndroidStatusDot.Fill = DotMutedBrush;
+            AndroidStatusDot.SetResource(Avalonia.Controls.Shapes.Shape.FillProperty, DotMutedBrush);
             return;
         }
 
@@ -213,7 +211,7 @@ public partial class MainWindow : Window
         if (d.State != "device")
         {
             AndroidStatusText.Text = d.State == "unauthorized" ? "Accept prompt on phone" : d.State;
-            AndroidStatusDot.Fill = DotWarnBrush;
+            AndroidStatusDot.SetResource(Avalonia.Controls.Shapes.Shape.FillProperty, DotWarnBrush);
             AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  Waiting for USB debugging authorization";
             return;
         }
@@ -225,19 +223,19 @@ public partial class MainWindow : Window
         if (audioOnly)
         {
             AndroidStatusText.Text = "Audio only active";
-            AndroidStatusDot.Fill = DotActiveBrush;
+            AndroidStatusDot.SetResource(Avalonia.Controls.Shapes.Shape.FillProperty, DotActiveBrush);
             AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  PC Audio Only";
         }
         else if (mirroring)
         {
             AndroidStatusText.Text = "Mirroring active";
-            AndroidStatusDot.Fill = DotActiveBrush;
+            AndroidStatusDot.SetResource(Avalonia.Controls.Shapes.Shape.FillProperty, DotActiveBrush);
             AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  {audioText}";
         }
         else
         {
             AndroidStatusText.Text = onlineCount > 1 ? $"Ready ({onlineCount} connected)" : "Ready to start";
-            AndroidStatusDot.Fill = DotReadyBrush;
+            AndroidStatusDot.SetResource(Avalonia.Controls.Shapes.Shape.FillProperty, DotReadyBrush);
             AndroidRouteText.Text = $"{d.Model} ({(d.IsWifi ? "Wi-Fi" : "USB")})  →  {audioText}";
         }
     }
@@ -933,7 +931,6 @@ public partial class MainWindow : Window
         {
             Text = "On the phone: Developer options → Wireless debugging → Pair device with QR code. PC and phone must be on the same Wi-Fi.",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
             MaxWidth = 320,
         };
         var qrFrame = new Border
@@ -948,7 +945,6 @@ public partial class MainWindow : Window
         {
             Title = "Pair with QR",
             Icon = Icon ?? DialogHelpers.LoadAppIcon(),
-            Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x20)),
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,

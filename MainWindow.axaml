@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MirrorHub.MainWindow"
         Title="MirrorHub" Icon="/app.ico"
@@ -10,24 +10,33 @@
             <!-- Stepped Acetate Tab Rail -->
             <DockPanel Grid.Column="0">
                 <TextBlock DockPanel.Dock="Top" Text="MirrorHub"
-                           FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                           FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"
                            Margin="22,6,12,22"/>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="18,12,12,4" Spacing="8">
-                    <Button x:Name="LogToggleBtn" Classes="Secondary" Click="ToggleLog_Click"
+                    <Grid ColumnDefinitions="*,Auto">
+                    <Button Grid.Column="1" x:Name="ThemeToggleBtn" Classes="Secondary" Click="ToggleTheme_Click"
+                            Width="36" Padding="0" Margin="8,0,0,0" VerticalAlignment="Stretch">
+                        <Path x:Name="ThemeIconPath" Stroke="{DynamicResource TextBodyBrush}" StrokeThickness="1.6"
+                              StrokeLineCap="Round" StrokeJoin="Round"
+                              Width="16" Height="16" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Grid.Column="0" x:Name="LogToggleBtn" Classes="Secondary" Click="ToggleLog_Click"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8">
                         <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock Grid.Column="0" Text="Diagnostic log" VerticalAlignment="Center" FontSize="12.5"/>
                             <Ellipse Grid.Column="1" x:Name="LogAlertDot" Width="7" Height="7"
-                                     Fill="{StaticResource StatusWarningBrush}" VerticalAlignment="Center"
+                                     Fill="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"
                                      Margin="6,0,6,0" IsVisible="False"/>
                             <Path Grid.Column="2" x:Name="LogChevronPath" Data="M 3,2 L 8,6 L 3,10"
-                                  Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.6"
+                                  Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                                   Width="9" Height="9" Stretch="Uniform" VerticalAlignment="Center"/>
                         </Grid>
                     </Button>
+                    </Grid>
                     <TextBlock x:Name="VersionLabel" Text="Open source" FontSize="11"
-                               Foreground="{StaticResource TextMutedBrush}" Margin="4,0,0,0"/>
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="4,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Spacing="8" VerticalAlignment="Top">
@@ -65,8 +74,8 @@
 
             <!-- Active Section Sheet -->
             <Border Grid.Column="1" x:Name="WorkSheet"
-                    Background="{StaticResource BgSheetBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    Background="{DynamicResource BgSheetBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1" CornerRadius="12" ClipToBounds="True">
                 <Panel>
                     <!-- ===================== Android ===================== -->
@@ -77,14 +86,14 @@
                                     <!-- Header -->
                                     <DockPanel>
                                         <Border DockPanel.Dock="Right" x:Name="AndroidStatusBadge"
-                                                Background="#232323" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                Background="{DynamicResource BgBadgeBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                                                 BorderThickness="1" CornerRadius="999" Padding="12,5" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <Ellipse x:Name="AndroidStatusDot" Width="8" Height="8"
-                                                         Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                         Fill="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                                                 <TextBlock x:Name="AndroidStatusText" Text="No device connected"
                                                            FontSize="12.5" FontWeight="SemiBold"
-                                                           Foreground="{StaticResource TextBodyBrush}"/>
+                                                           Foreground="{DynamicResource TextBodyBrush}"/>
                                             </StackPanel>
                                         </Border>
                                         <TextBlock x:Name="AndroidTitle" Text="Connect your Android phone"
@@ -94,12 +103,12 @@
 
                                     <!-- Actionable Notice Banner -->
                                     <Border x:Name="AndroidNoticeBanner" IsVisible="False"
-                                            Background="#2D2212" BorderBrush="#92400E"
+                                            Background="{DynamicResource NoticeBackgroundBrush}" BorderBrush="{DynamicResource NoticeBorderBrush}"
                                             BorderThickness="1" CornerRadius="8" Padding="12,9">
                                         <DockPanel>
                                             <Button DockPanel.Dock="Right" Content="Dismiss" Classes="Secondary"
                                                     Click="DismissAndroidNotice_Click" MinHeight="28" Padding="10,4" Margin="12,0,0,0"/>
-                                            <TextBlock x:Name="AndroidNoticeText" Foreground="#FDE68A"
+                                            <TextBlock x:Name="AndroidNoticeText" Foreground="{DynamicResource NoticeTextBrush}"
                                                        TextWrapping="Wrap" VerticalAlignment="Center"/>
                                         </DockPanel>
                                     </Border>
@@ -107,7 +116,7 @@
                                     <!-- Empty / Welcome State -->
                                     <Border x:Name="AndroidEmptyCard" Classes="Card">
                                         <StackPanel Spacing="18">
-                                            <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{StaticResource TextBodyBrush}"
+                                            <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource TextBodyBrush}"
                                                        Text="Plug in a USB cable with USB debugging enabled, or pair wirelessly over the same Wi-Fi. No app needed on your phone."/>
                                             <WrapPanel>
                                                 <Button Classes="Primary AndroidPrimary" Click="PairQr_Click" Margin="0,0,10,8">
@@ -126,10 +135,10 @@
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" VerticalAlignment="Center"/>
+                                                        <Ellipse Classes="DeviceDot" Classes.active="{Binding IsActive}" Classes.warn="{Binding IsWarn}" Width="8" Height="8" VerticalAlignment="Center"/>
                                                         <StackPanel Spacing="2">
-                                                            <TextBlock Text="{Binding TitleLine}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                                            <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"/>
+                                                            <TextBlock Text="{Binding TitleLine}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                            <TextBlock Text="{Binding SubLine}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </DataTemplate>
@@ -138,14 +147,14 @@
 
                                         <Border Classes="Card" Padding="22">
                                             <StackPanel Spacing="18">
-                                                <Border Background="{StaticResource BgRecessedBrush}"
-                                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                <Border Background="{DynamicResource BgRecessedBrush}"
+                                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
                                                         BorderThickness="1" CornerRadius="8"
                                                         Padding="12,8" HorizontalAlignment="Left">
                                                     <TextBlock x:Name="AndroidRouteText"
                                                                Text="Phone (USB)  →  PC Screen + Sound"
                                                                FontSize="13.5" FontWeight="Medium"
-                                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                                               Foreground="{DynamicResource TextBodyBrush}"/>
                                                 </Border>
 
                                                 <WrapPanel>
@@ -163,7 +172,7 @@
                                                             ToolTip.Tip="Phone sound on the PC, no video and no window: very light, can stay on in the background (e.g. while gaming). Android 11+.">
                                                         <StackPanel Orientation="Horizontal" Spacing="9">
                                                             <Path Data="M 5,11 V 3 L 12,1.5 V 9.5 M 5,11 A 2,2 0 1 1 1,11 A 2,2 0 1 1 5,11 M 12,9.5 A 2,2 0 1 1 8,9.5 A 2,2 0 1 1 12,9.5"
-                                                                  Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.5"
+                                                                  Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.5"
                                                                   Width="13" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
                                                             <TextBlock Text="Audio only" VerticalAlignment="Center"/>
                                                         </StackPanel>
@@ -172,7 +181,7 @@
                                                     <Button x:Name="AndroidStopBtn" Classes="SecondaryMain"
                                                             Click="Stop_Click" Margin="0,0,0,8">
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                                            <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                            <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{DynamicResource TextPrimaryBrush}"
                                                                   Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
                                                             <TextBlock Text="Stop" VerticalAlignment="Center"/>
                                                         </StackPanel>
@@ -180,9 +189,9 @@
                                                 </WrapPanel>
 
                                                 <Border x:Name="CodecHintBanner" IsVisible="False"
-                                                        Background="#2D2212" BorderBrush="#92400E"
+                                                        Background="{DynamicResource NoticeBackgroundBrush}" BorderBrush="{DynamicResource NoticeBorderBrush}"
                                                         BorderThickness="1" CornerRadius="6" Padding="12,8">
-                                                    <TextBlock x:Name="CodecHint" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                                                    <TextBlock x:Name="CodecHint" Foreground="{DynamicResource NoticeTextBrush}" TextWrapping="Wrap"/>
                                                 </Border>
                                             </StackPanel>
                                         </Border>
@@ -191,18 +200,18 @@
                                     <!-- Progressive Disclosure: Quality & Options + Advanced Settings -->
                                     <StackPanel x:Name="MirrorOptionsPanel" Spacing="12">
                                         <Border x:Name="ProfileNoteBanner" IsVisible="False"
-                                                Background="#162B2B" BorderBrush="{StaticResource AndroidAccentBrush}"
+                                                Background="{DynamicResource InfoBackgroundBrush}" BorderBrush="{DynamicResource AndroidAccentBrush}"
                                                 BorderThickness="1" CornerRadius="6" Padding="12,8">
-                                            <TextBlock x:Name="ProfileNote" Foreground="#99F6E4" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="ProfileNote" Foreground="{DynamicResource InfoTextBrush}" TextWrapping="Wrap"/>
                                         </Border>
 
                                         <Expander x:Name="AndroidOptionsExpander" IsExpanded="False">
                                             <Expander.Header>
                                                 <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
                                                     <TextBlock Grid.Column="0" Text="Quality &amp; Options" FontWeight="SemiBold"
-                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"/>
                                                     <TextBlock Grid.Column="1" x:Name="AndroidPresetSummary" Text="Balanced"
-                                                               Foreground="{StaticResource AndroidGlowBrush}" FontSize="12.5"
+                                                               Foreground="{DynamicResource AndroidGlowBrush}" FontSize="12.5"
                                                                FontWeight="SemiBold" Margin="0,0,12,0"/>
                                                 </Grid>
                                             </Expander.Header>
@@ -318,13 +327,13 @@
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="AirPanel" Margin="28,24" Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
                             <DockPanel>
-                                <Border DockPanel.Dock="Right" Background="#232323"
-                                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource BgBadgeBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                                         CornerRadius="999" Padding="12,5" MaxWidth="260" VerticalAlignment="Center">
                                     <TextBlock x:Name="AirNamePill" Text="AirPlay: MirrorHub"
                                                FontSize="12.5" FontWeight="SemiBold"
                                                TextTrimming="CharacterEllipsis"
-                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                               Foreground="{DynamicResource TextBodyBrush}"/>
                                 </Border>
                                 <TextBlock Text="iPhone / iPad" Classes="PageTitle" VerticalAlignment="Center"/>
                             </DockPanel>
@@ -333,7 +342,7 @@
                                 <StackPanel Spacing="16">
                                     <TextBlock x:Name="AirStatus" Text="Stopped" FontWeight="SemiBold"
                                                FontSize="15" TextWrapping="Wrap"
-                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                               Foreground="{DynamicResource TextMutedBrush}"/>
 
                                     <TextBlock Classes="Hint"
                                                Text="PC and iPhone must be on the same Wi-Fi. On your iPhone/iPad: Control Center → Screen Mirroring → pick the receiver name."/>
@@ -351,7 +360,7 @@
                                                 ToolTip.Tip="Sound from the iPhone/iPad on the PC, no video window. Lighter than screen mirroring.">
                                             <StackPanel Orientation="Horizontal" Spacing="9">
                                                 <Path Data="M 5,11 V 3 L 12,1.5 V 9.5 M 5,11 A 2,2 0 1 1 1,11 A 2,2 0 1 1 5,11 M 12,9.5 A 2,2 0 1 1 8,9.5 A 2,2 0 1 1 12,9.5"
-                                                      Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.5"
+                                                      Stroke="{DynamicResource TextPrimaryBrush}" StrokeThickness="1.5"
                                                       Width="13" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Audio only" VerticalAlignment="Center"/>
                                             </StackPanel>
@@ -359,7 +368,7 @@
 
                                         <Button Classes="SecondaryMain" Click="AirStop_Click" Margin="0,0,12,8">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{DynamicResource TextPrimaryBrush}"
                                                       Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Stop" VerticalAlignment="Center"/>
                                             </StackPanel>
@@ -372,11 +381,11 @@
                             </Border>
 
                             <!-- Guided Recovery Problem Banner -->
-                            <Border x:Name="AirProblem" IsVisible="False" Background="#34191B" BorderBrush="#991B1B"
+                            <Border x:Name="AirProblem" IsVisible="False" Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}"
                                     BorderThickness="1" CornerRadius="8" Padding="14">
                                 <StackPanel Spacing="10">
                                     <SelectableTextBlock x:Name="AirProblemText" TextWrapping="Wrap"
-                                                         Foreground="{StaticResource StatusErrorTextBrush}"/>
+                                                         Foreground="{DynamicResource StatusErrorTextBrush}"/>
                                     <WrapPanel x:Name="AirProblemActions"/>
                                 </StackPanel>
                             </Border>
@@ -386,9 +395,9 @@
                                 <Expander.Header>
                                     <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
                                         <TextBlock Grid.Column="0" Text="Quality &amp; Options" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         <TextBlock Grid.Column="1" x:Name="AirPresetSummary" Text="Full HD"
-                                                   Foreground="{StaticResource AirPlayGlowBrush}" FontSize="12.5"
+                                                   Foreground="{DynamicResource AirPlayGlowBrush}" FontSize="12.5"
                                                    FontWeight="SemiBold" Margin="0,0,12,0"/>
                                     </Grid>
                                 </Expander.Header>
@@ -438,7 +447,7 @@
                                             <TextBox Grid.Column="0" Text="{Binding AirPlayResolution, UpdateSourceTrigger=LostFocus}"/>
                                             <Button Grid.Column="1" x:Name="AirResPickBtn" Classes="Secondary"
                                                     Margin="4,0,0,6" Padding="10,4" ToolTip.Tip="Preset resolutions">
-                                                <Path Data="M 2,4 L 6,8 L 10,4" Stroke="{StaticResource TextBodyBrush}"
+                                                <Path Data="M 2,4 L 6,8 L 10,4" Stroke="{DynamicResource TextBodyBrush}"
                                                       StrokeThickness="1.6" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center"/>
                                             </Button>
                                         </Grid>
@@ -474,12 +483,12 @@
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel x:Name="CameraPanel" Margin="28,24" Spacing="16" MaxWidth="760" HorizontalAlignment="Stretch">
                             <DockPanel>
-                                <Border DockPanel.Dock="Right" Background="#232323"
-                                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource BgBadgeBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                                         CornerRadius="999" Padding="12,5" MaxWidth="260" VerticalAlignment="Center">
                                     <TextBlock x:Name="CameraStatus" Text="Stopped" FontSize="12.5" FontWeight="SemiBold"
                                                TextTrimming="CharacterEllipsis"
-                                               Foreground="{StaticResource TextBodyBrush}"/>
+                                               Foreground="{DynamicResource TextBodyBrush}"/>
                                 </Border>
                                 <TextBlock Text="Phone camera" Classes="PageTitle" VerticalAlignment="Center"/>
                             </DockPanel>
@@ -521,7 +530,7 @@
                                         </Button>
                                         <Button Classes="SecondaryMain" Click="CameraStop_Click">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{StaticResource TextPrimaryBrush}"
+                                                <Path Data="M 2,2 H 12 V 12 H 2 Z" Fill="{DynamicResource TextPrimaryBrush}"
                                                       Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Stop" VerticalAlignment="Center"/>
                                             </StackPanel>
@@ -529,9 +538,9 @@
                                     </WrapPanel>
 
                                     <Border x:Name="CameraCodecHintBanner" IsVisible="False"
-                                            Background="#2D2212" BorderBrush="#92400E"
+                                            Background="{DynamicResource NoticeBackgroundBrush}" BorderBrush="{DynamicResource NoticeBorderBrush}"
                                             BorderThickness="1" CornerRadius="6" Padding="12,8">
-                                        <TextBlock x:Name="CameraCodecHint" Foreground="#FDE68A" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="CameraCodecHint" Foreground="{DynamicResource NoticeTextBrush}" TextWrapping="Wrap"/>
                                     </Border>
                                 </StackPanel>
                             </Border>
@@ -579,6 +588,22 @@
 
                             <Border Classes="Card">
                                 <StackPanel Spacing="6">
+                                    <TextBlock Text="Appearance" Classes="SectionTitle"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="Theme" Classes="Lbl"/>
+                                        <ComboBox x:Name="ThemeModeBox" Width="280" SelectionChanged="ThemeMode_Changed">
+                                            <ComboBoxItem x:Name="ThemeSystemItem" Content="Same as system"/>
+                                            <ComboBoxItem Content="Light"/>
+                                            <ComboBoxItem Content="Dark"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <TextBlock Classes="Hint"
+                                               Text="The sun / moon button next to &quot;Diagnostic log&quot; switches between light and dark at any time."/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="6">
                                     <TextBlock Text="Startup" Classes="SectionTitle"/>
                                     <CheckBox x:Name="StartAtLoginCheck"
                                               IsChecked="{Binding StartWithWindows}" Click="StartupOption_Click"/>
@@ -602,7 +627,7 @@
                                         <CheckBox x:Name="MinimizeToTrayCheck"
                                                   Content="When minimized, hide the window in the notification area (next to the clock)"
                                                   IsChecked="{Binding MinimizeToTray}" Click="SaveSettings_Click"/>
-                                        <TextBlock x:Name="NoTrayHint" IsVisible="False" Foreground="{StaticResource TextMutedBrush}"
+                                        <TextBlock x:Name="NoTrayHint" IsVisible="False" Foreground="{DynamicResource TextMutedBrush}"
                                                    Margin="0,0,0,8" VerticalAlignment="Center" TextWrapping="Wrap"
                                                    Text="No system tray found. On GNOME install the extension &quot;AppIndicator and KStatusNotifierItem Support&quot;."/>
                                     </WrapPanel>
@@ -652,7 +677,7 @@
                             <Border Classes="Card">
                                 <StackPanel Spacing="8">
                                     <TextBlock Text="Files" Classes="SectionTitle"/>
-                                    <TextBlock Text="Folder for recordings and screenshots" Foreground="{StaticResource TextBodyBrush}"/>
+                                    <TextBlock Text="Folder for recordings and screenshots" Foreground="{DynamicResource TextBodyBrush}"/>
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Open" Classes="Secondary"
                                                 Click="OpenFolder_Click" Margin="8,0,0,6"/>
@@ -671,8 +696,8 @@
 
         <!-- Collapsible Diagnostic Log Drawer -->
         <Border Grid.Row="1" x:Name="LogDrawer" IsVisible="False" Height="176"
-                Margin="18,0,18,14" Background="{StaticResource BgLogBrush}"
-                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                Margin="18,0,18,14" Background="{DynamicResource BgLogBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                 CornerRadius="8" Padding="12">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -681,12 +706,12 @@
                         <Button Content="Hide" Classes="Secondary" Click="ToggleLog_Click" MinHeight="28" Padding="12,4"/>
                     </StackPanel>
                     <TextBlock Text="Diagnostic log — if something does not work, click &quot;Copy log&quot; and send it"
-                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" FontSize="12.5"/>
+                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" FontSize="12.5"/>
                 </DockPanel>
                 <TextBox x:Name="LogBox"
                          AcceptsReturn="True" IsReadOnly="True"
-                         Background="#141414" BorderBrush="#2E2E2E"
-                         Foreground="{StaticResource TextBodyBrush}"
+                         Background="{DynamicResource LogBoxBackgroundBrush}" BorderBrush="{DynamicResource LogBoxBorderBrush}"
+                         Foreground="{DynamicResource TextBodyBrush}"
                          FontFamily="Consolas, DejaVu Sans Mono, Liberation Mono, monospace" FontSize="12"
                          Margin="0"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"

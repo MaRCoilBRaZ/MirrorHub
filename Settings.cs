@@ -96,6 +96,9 @@ public sealed class Settings
     public bool MinimizeToTray { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
 
+    // UI: light / dark theme
+    public ThemeMode ThemeMode { get; set; } = ThemeMode.Dark;
+
     // UI: advanced settings expanded
     public bool ShowAndroidAdvanced { get; set; }
     public bool ShowAirPlayAdvanced { get; set; }

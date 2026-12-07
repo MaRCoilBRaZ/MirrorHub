@@ -1,96 +1,199 @@
-﻿<Application xmlns="https://github.com/avaloniaui"
+<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="MirrorHub.App"
              RequestedThemeVariant="Dark">
     <Application.Resources>
-        <!-- Surface & Ground Tokens (Fluent Dark Neutral) -->
-        <SolidColorBrush x:Key="BgGroundBrush" Color="#202020"/>
-        <SolidColorBrush x:Key="BgSheetBrush" Color="#262626"/>
-        <SolidColorBrush x:Key="BgCardBrush" Color="#2E2E2E"/>
-        <SolidColorBrush x:Key="BgRecessedBrush" Color="#232323"/>
-        <SolidColorBrush x:Key="BgLogBrush" Color="#1A1A1A"/>
-        <SolidColorBrush x:Key="BorderSubtleBrush" Color="#3B3B3B"/>
-        <SolidColorBrush x:Key="BorderControlBrush" Color="#4A4A4A"/>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- ==================== Dark (Fluent Dark Neutral) ==================== -->
+                <ResourceDictionary x:Key="Dark">
+                    <!-- Surface & Ground -->
+                    <SolidColorBrush x:Key="BgGroundBrush" Color="#202020"/>
+                    <SolidColorBrush x:Key="BgSheetBrush" Color="#262626"/>
+                    <SolidColorBrush x:Key="BgCardBrush" Color="#2E2E2E"/>
+                    <SolidColorBrush x:Key="BgRecessedBrush" Color="#232323"/>
+                    <SolidColorBrush x:Key="BgBadgeBrush" Color="#232323"/>
+                    <SolidColorBrush x:Key="BgLogBrush" Color="#1A1A1A"/>
+                    <SolidColorBrush x:Key="LogBoxBackgroundBrush" Color="#141414"/>
+                    <SolidColorBrush x:Key="LogBoxBorderBrush" Color="#2E2E2E"/>
+                    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#3B3B3B"/>
+                    <SolidColorBrush x:Key="BorderControlBrush" Color="#4A4A4A"/>
 
-        <!-- Text Hierarchy (Nordic Contrast) -->
-        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC"/>
-        <SolidColorBrush x:Key="TextBodyBrush" Color="#E2E8F0"/>
-        <SolidColorBrush x:Key="TextMutedBrush" Color="#A3B0C0"/>
+                    <!-- Text Hierarchy (Nordic Contrast) -->
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="TextBodyBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#A3B0C0"/>
+                    <SolidColorBrush x:Key="TextOnHoverBrush" Color="#FFFFFF"/>
 
-        <!-- Section Accents (Acetate Tab Manual, WCAG AA >= 4.5:1 with #FFFFFF) -->
-        <SolidColorBrush x:Key="AndroidAccentBrush" Color="#0E7C7B"/>
-        <SolidColorBrush x:Key="AndroidHoverBrush" Color="#0C6B6A"/>
-        <SolidColorBrush x:Key="AndroidPressedBrush" Color="#095958"/>
-        <SolidColorBrush x:Key="AndroidGlowBrush" Color="#2DD4BF"/>
+                    <!-- Section Glows (hover borders, focus rings, accent text) -->
+                    <SolidColorBrush x:Key="AndroidGlowBrush" Color="#2DD4BF"/>
+                    <SolidColorBrush x:Key="AirPlayGlowBrush" Color="#FB923C"/>
+                    <SolidColorBrush x:Key="CameraGlowBrush" Color="#60A5FA"/>
+                    <SolidColorBrush x:Key="SettingsGlowBrush" Color="#94A3B8"/>
 
-        <SolidColorBrush x:Key="AirPlayAccentBrush" Color="#C24D18"/>
-        <SolidColorBrush x:Key="AirPlayHoverBrush" Color="#A84012"/>
-        <SolidColorBrush x:Key="AirPlayPressedBrush" Color="#8F350D"/>
-        <SolidColorBrush x:Key="AirPlayGlowBrush" Color="#FB923C"/>
+                    <!-- Neutral Buttons -->
+                    <SolidColorBrush x:Key="ButtonMainBackgroundBrush" Color="#242424"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#252525"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#454545"/>
+                    <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#303030"/>
+                    <SolidColorBrush x:Key="ButtonScopedHoverBackgroundBrush" Color="#2E2E2E"/>
+                    <SolidColorBrush x:Key="ButtonPressedBackgroundBrush" Color="#1C1C1C"/>
+                    <SolidColorBrush x:Key="ButtonHoverBorderBrush" Color="#94A3B8"/>
 
-        <SolidColorBrush x:Key="CameraAccentBrush" Color="#2563EB"/>
-        <SolidColorBrush x:Key="CameraHoverBrush" Color="#1D4ED8"/>
-        <SolidColorBrush x:Key="CameraPressedBrush" Color="#1E40AF"/>
-        <SolidColorBrush x:Key="CameraGlowBrush" Color="#60A5FA"/>
+                    <!-- Semantic Status -->
+                    <SolidColorBrush x:Key="StatusSuccessBrush" Color="#34D399"/>
+                    <SolidColorBrush x:Key="StatusActiveBrush" Color="#2DD4BF"/>
+                    <SolidColorBrush x:Key="StatusWarningBrush" Color="#FBBF24"/>
+                    <SolidColorBrush x:Key="StatusErrorBrush" Color="#F87171"/>
+                    <SolidColorBrush x:Key="StatusErrorTextBrush" Color="#FECACA"/>
 
-        <SolidColorBrush x:Key="SettingsAccentBrush" Color="#4B5869"/>
-        <SolidColorBrush x:Key="SettingsHoverBrush" Color="#3E4A59"/>
-        <SolidColorBrush x:Key="SettingsPressedBrush" Color="#333D4B"/>
-        <SolidColorBrush x:Key="SettingsGlowBrush" Color="#94A3B8"/>
+                    <!-- Banners -->
+                    <SolidColorBrush x:Key="NoticeBackgroundBrush" Color="#2D2212"/>
+                    <SolidColorBrush x:Key="NoticeBorderBrush" Color="#92400E"/>
+                    <SolidColorBrush x:Key="NoticeTextBrush" Color="#FDE68A"/>
+                    <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#162B2B"/>
+                    <SolidColorBrush x:Key="InfoTextBrush" Color="#99F6E4"/>
+                    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#34191B"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#991B1B"/>
 
-        <!-- Semantic Status Brushes -->
-        <SolidColorBrush x:Key="StatusSuccessBrush" Color="#34D399"/>
-        <SolidColorBrush x:Key="StatusWarningBrush" Color="#FBBF24"/>
-        <SolidColorBrush x:Key="StatusErrorBrush" Color="#F87171"/>
-        <SolidColorBrush x:Key="StatusErrorTextBrush" Color="#FECACA"/>
+                    <!-- Misc -->
+                    <SolidColorBrush x:Key="HotkeyEditingBrush" Color="#3B331E"/>
+                    <SolidColorBrush x:Key="AndroidSelectedItemBrush" Color="#163535"/>
 
-        <!-- FluentTheme Expander Resource Overrides -->
-        <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#2E2E2E"/>
-        <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#343434"/>
-        <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#282828"/>
-        <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#3B3B3B"/>
-        <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#64748B"/>
-        <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#64748B"/>
-        <SolidColorBrush x:Key="ExpanderContentBackground" Color="#2A2A2A"/>
-        <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#3B3B3B"/>
-        <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#A3B0C0"/>
+                    <!-- FluentTheme Expander Resource Overrides -->
+                    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#2E2E2E"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#343434"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#282828"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#3B3B3B"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#64748B"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#64748B"/>
+                    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#2A2A2A"/>
+                    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#3B3B3B"/>
+                    <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#A3B0C0"/>
+                </ResourceDictionary>
+
+                <!-- ==================== Light (Fluent Light Neutral) ==================== -->
+                <ResourceDictionary x:Key="Light">
+                    <!-- Surface & Ground -->
+                    <SolidColorBrush x:Key="BgGroundBrush" Color="#F0F0F0"/>
+                    <SolidColorBrush x:Key="BgSheetBrush" Color="#FAFAFA"/>
+                    <SolidColorBrush x:Key="BgCardBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="BgRecessedBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="BgBadgeBrush" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="BgLogBrush" Color="#E9E9E9"/>
+                    <SolidColorBrush x:Key="LogBoxBackgroundBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="LogBoxBorderBrush" Color="#D4D4D4"/>
+                    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E0E0E0"/>
+                    <SolidColorBrush x:Key="BorderControlBrush" Color="#C4C4C4"/>
+
+                    <!-- Text Hierarchy -->
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>
+                    <SolidColorBrush x:Key="TextBodyBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#52606F"/>
+                    <SolidColorBrush x:Key="TextOnHoverBrush" Color="#0F172A"/>
+
+                    <!-- Section Glows (darker so they stay readable on light surfaces) -->
+                    <SolidColorBrush x:Key="AndroidGlowBrush" Color="#0F766E"/>
+                    <SolidColorBrush x:Key="AirPlayGlowBrush" Color="#C2410C"/>
+                    <SolidColorBrush x:Key="CameraGlowBrush" Color="#1D4ED8"/>
+                    <SolidColorBrush x:Key="SettingsGlowBrush" Color="#475569"/>
+
+                    <!-- Neutral Buttons -->
+                    <SolidColorBrush x:Key="ButtonMainBackgroundBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#C4C4C4"/>
+                    <SolidColorBrush x:Key="ButtonHoverBackgroundBrush" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="ButtonScopedHoverBackgroundBrush" Color="#F3F4F6"/>
+                    <SolidColorBrush x:Key="ButtonPressedBackgroundBrush" Color="#E5E7EB"/>
+                    <SolidColorBrush x:Key="ButtonHoverBorderBrush" Color="#64748B"/>
+
+                    <!-- Semantic Status -->
+                    <SolidColorBrush x:Key="StatusSuccessBrush" Color="#047857"/>
+                    <SolidColorBrush x:Key="StatusActiveBrush" Color="#0D9488"/>
+                    <SolidColorBrush x:Key="StatusWarningBrush" Color="#B45309"/>
+                    <SolidColorBrush x:Key="StatusErrorBrush" Color="#B91C1C"/>
+                    <SolidColorBrush x:Key="StatusErrorTextBrush" Color="#7F1D1D"/>
+
+                    <!-- Banners -->
+                    <SolidColorBrush x:Key="NoticeBackgroundBrush" Color="#FEF3C7"/>
+                    <SolidColorBrush x:Key="NoticeBorderBrush" Color="#F59E0B"/>
+                    <SolidColorBrush x:Key="NoticeTextBrush" Color="#78350F"/>
+                    <SolidColorBrush x:Key="InfoBackgroundBrush" Color="#E6F4F3"/>
+                    <SolidColorBrush x:Key="InfoTextBrush" Color="#115E59"/>
+                    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FEE2E2"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#FCA5A5"/>
+
+                    <!-- Misc -->
+                    <SolidColorBrush x:Key="HotkeyEditingBrush" Color="#FEF3C7"/>
+                    <SolidColorBrush x:Key="AndroidSelectedItemBrush" Color="#CCEBEA"/>
+
+                    <!-- FluentTheme Expander Resource Overrides -->
+                    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#F5F5F5"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#EBEBEB"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#E0E0E0"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#64748B"/>
+                    <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#64748B"/>
+                    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FAFAFA"/>
+                    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#E0E0E0"/>
+                    <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#52606F"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Section Accents (same in both themes: white text on them, WCAG AA >= 4.5:1) -->
+            <SolidColorBrush x:Key="AndroidAccentBrush" Color="#0E7C7B"/>
+            <SolidColorBrush x:Key="AndroidHoverBrush" Color="#0C6B6A"/>
+            <SolidColorBrush x:Key="AndroidPressedBrush" Color="#095958"/>
+
+            <SolidColorBrush x:Key="AirPlayAccentBrush" Color="#C24D18"/>
+            <SolidColorBrush x:Key="AirPlayHoverBrush" Color="#A84012"/>
+            <SolidColorBrush x:Key="AirPlayPressedBrush" Color="#8F350D"/>
+
+            <SolidColorBrush x:Key="CameraAccentBrush" Color="#2563EB"/>
+            <SolidColorBrush x:Key="CameraHoverBrush" Color="#1D4ED8"/>
+            <SolidColorBrush x:Key="CameraPressedBrush" Color="#1E40AF"/>
+
+            <SolidColorBrush x:Key="SettingsAccentBrush" Color="#4B5869"/>
+            <SolidColorBrush x:Key="SettingsHoverBrush" Color="#3E4A59"/>
+            <SolidColorBrush x:Key="SettingsPressedBrush" Color="#333D4B"/>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
         <FluentTheme DensityStyle="Compact" />
 
         <Style Selector="Window">
-            <Setter Property="Background" Value="{StaticResource BgGroundBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgGroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}"/>
         </Style>
 
         <!-- Typography -->
         <Style Selector="TextBlock.PageTitle">
             <Setter Property="FontSize" Value="26"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
         </Style>
         <Style Selector="TextBlock.SectionTitle">
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
         <Style Selector="TextBlock.SubHeader">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
             <Setter Property="Margin" Value="0,8,0,6"/>
         </Style>
         <Style Selector="TextBlock.Lbl">
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}"/>
             <Setter Property="Margin" Value="0,0,10,6"/>
         </Style>
         <Style Selector="TextBlock.Hint">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
         </Style>
 
         <!-- Primary Action Buttons (Braun Quick-Start Sizing, Section-Colored) -->
@@ -111,74 +214,74 @@
         </Style>
 
         <Style Selector="Button.Primary.AndroidPrimary">
-            <Setter Property="Background" Value="{StaticResource AndroidAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
         </Style>
         <Style Selector="Button.Primary.AndroidPrimary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.AndroidPrimary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidPressedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.AndroidPrimary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.Primary.AirPrimary">
-            <Setter Property="Background" Value="{StaticResource AirPlayAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
         </Style>
         <Style Selector="Button.Primary.AirPrimary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AirPlayHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.AirPrimary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AirPlayPressedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.AirPrimary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AirPlayAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.Primary.CameraPrimary">
-            <Setter Property="Background" Value="{StaticResource CameraAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
         </Style>
         <Style Selector="Button.Primary.CameraPrimary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CameraHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.CameraPrimary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CameraPressedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.CameraPrimary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CameraAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.Primary.SettingsPrimary">
-            <Setter Property="Background" Value="{StaticResource SettingsAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
         </Style>
         <Style Selector="Button.Primary.SettingsPrimary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SettingsHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.Primary.SettingsPrimary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SettingsPressedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
@@ -189,8 +292,8 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Background" Value="{StaticResource AndroidAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -198,13 +301,13 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style Selector="Button.DialogPrimary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidHoverBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidHoverBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.DialogPrimary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidPressedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidPressedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
@@ -215,10 +318,10 @@
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Background" Value="#242424"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderControlBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonMainBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderControlBrush}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -231,10 +334,10 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Background" Value="#252525"/>
-            <Setter Property="BorderBrush" Value="#454545"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -245,75 +348,75 @@
         </Style>
         <Style Selector="Button.SecondaryMain:disabled /template/ ContentPresenter#PART_ContentPresenter,
                          Button.Secondary:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#242424"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonMainBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
         </Style>
 
         <!-- Neutral Hover & Pressed Fallback (outside scoped containers) -->
         <Style Selector="Button.SecondaryMain:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                          Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#303030"/>
-            <Setter Property="BorderBrush" Value="#94A3B8"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonHoverBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
         <Style Selector="Button.SecondaryMain:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="#94A3B8"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
 
         <!-- Section-Scoped Border Illumination on Hover & Pressed -->
         <Style Selector=".android-scope Button.SecondaryMain:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                          .android-scope Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonScopedHoverBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
         <Style Selector=".android-scope Button.SecondaryMain:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          .android-scope Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
 
         <Style Selector=".airplay-scope Button.SecondaryMain:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                          .airplay-scope Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonScopedHoverBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
         <Style Selector=".airplay-scope Button.SecondaryMain:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          .airplay-scope Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
 
         <Style Selector=".camera-scope Button.SecondaryMain:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                          .camera-scope Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonScopedHoverBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
         <Style Selector=".camera-scope Button.SecondaryMain:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          .camera-scope Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
 
         <Style Selector=".settings-scope Button.SecondaryMain:pointerover /template/ ContentPresenter#PART_ContentPresenter,
                          .settings-scope Button.Secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#2E2E2E"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonScopedHoverBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
         <Style Selector=".settings-scope Button.SecondaryMain:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          .settings-scope Button.Secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#1C1C1C"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
-            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ButtonPressedBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnHoverBrush}"/>
         </Style>
 
         <!-- Stepped Acetate Sidebar Tabs -->
@@ -340,149 +443,149 @@
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
         <Style Selector="Button.NavTab.AndroidTab">
-            <Setter Property="Background" Value="{StaticResource AndroidAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.AndroidTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidHoverBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidHoverBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.AndroidTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AndroidPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidPressedBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.NavTab.AirPlayTab">
-            <Setter Property="Background" Value="{StaticResource AirPlayAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.AirPlayTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AirPlayHoverBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayHoverBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.AirPlayTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AirPlayPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayPressedBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.NavTab.CameraTab">
-            <Setter Property="Background" Value="{StaticResource CameraAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.CameraTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CameraHoverBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraHoverBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.CameraTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource CameraPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraPressedBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <Style Selector="Button.NavTab.SettingsTab">
-            <Setter Property="Background" Value="{StaticResource SettingsAccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.SettingsTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SettingsHoverBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsHoverBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
         <Style Selector="Button.NavTab.SettingsTab:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource SettingsPressedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsPressedBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
         </Style>
 
         <!-- Form Controls, Expanders & Cards -->
         <Style Selector="Border.Card">
-            <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgCardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="20"/>
         </Style>
 
         <Style Selector="Expander">
-            <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgCardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
         <Style Selector=".android-scope Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
         </Style>
         <Style Selector=".airplay-scope Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
         </Style>
         <Style Selector=".camera-scope Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
         </Style>
 
         <Style Selector="TextBox">
-            <Setter Property="Background" Value="{StaticResource BgRecessedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderControlBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgRecessedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
         <Style Selector=".android-scope TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
         </Style>
         <Style Selector=".airplay-scope TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
         </Style>
         <Style Selector=".camera-scope TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
         </Style>
         <Style Selector=".settings-scope TextBox:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
         </Style>
 
         <Style Selector="ComboBox">
-            <Setter Property="Background" Value="{StaticResource BgRecessedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderControlBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgRecessedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderControlBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
 
         <Style Selector="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}"/>
             <Setter Property="Margin" Value="0,0,16,8"/>
         </Style>
         <Style Selector=".android-scope CheckBox:checked /template/ Border#NormalRectangle">
-            <Setter Property="Background" Value="{StaticResource AndroidAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AndroidGlowBrush}"/>
         </Style>
         <Style Selector=".airplay-scope CheckBox:checked /template/ Border#NormalRectangle">
-            <Setter Property="Background" Value="{StaticResource AirPlayAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AirPlayAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AirPlayGlowBrush}"/>
         </Style>
         <Style Selector=".camera-scope CheckBox:checked /template/ Border#NormalRectangle">
-            <Setter Property="Background" Value="{StaticResource CameraAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CameraGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CameraAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CameraGlowBrush}"/>
         </Style>
         <Style Selector=".settings-scope CheckBox:checked /template/ Border#NormalRectangle">
-            <Setter Property="Background" Value="{StaticResource SettingsAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource SettingsGlowBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SettingsGlowBrush}"/>
         </Style>
 
         <Style Selector="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextBodyBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}"/>
         </Style>
         <Style Selector=".android-scope RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
-            <Setter Property="Fill" Value="{StaticResource AndroidAccentBrush}"/>
-            <Setter Property="Stroke" Value="{StaticResource AndroidGlowBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AndroidAccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AndroidGlowBrush}"/>
         </Style>
         <Style Selector=".airplay-scope RadioButton:checked /template/ Ellipse#CheckOuterEllipse">
-            <Setter Property="Fill" Value="{StaticResource AirPlayAccentBrush}"/>
-            <Setter Property="Stroke" Value="{StaticResource AirPlayGlowBrush}"/>
+            <Setter Property="Fill" Value="{DynamicResource AirPlayAccentBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource AirPlayGlowBrush}"/>
         </Style>
 
         <Style Selector="ListBox">
-            <Setter Property="Background" Value="{StaticResource BgRecessedBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BgRecessedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="4"/>
@@ -493,7 +596,18 @@
             <Setter Property="Margin" Value="0,2"/>
         </Style>
         <Style Selector=".android-scope ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#163535"/>
+            <Setter Property="Background" Value="{DynamicResource AndroidSelectedItemBrush}"/>
+        </Style>
+
+        <!-- Device status dot in the Android device list (theme-aware) -->
+        <Style Selector="Ellipse.DeviceDot">
+            <Setter Property="Fill" Value="{DynamicResource StatusSuccessBrush}"/>
+        </Style>
+        <Style Selector="Ellipse.DeviceDot.active">
+            <Setter Property="Fill" Value="{DynamicResource StatusActiveBrush}"/>
+        </Style>
+        <Style Selector="Ellipse.DeviceDot.warn">
+            <Setter Property="Fill" Value="{DynamicResource StatusWarningBrush}"/>
         </Style>
     </Application.Styles>
 </Application>
