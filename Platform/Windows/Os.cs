@@ -5,6 +5,7 @@ using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Microsoft.Win32;
+using Velopack;
 
 namespace MirrorHub;
 
@@ -34,6 +35,34 @@ static class Os
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (enabled) key.SetValue(RunValueName, $"\"{Environment.ProcessPath}\" {Startup.AutostartArg}");
         else key.DeleteValue(RunValueName, throwOnMissingValue: false);
+    }
+
+    // ---------- installer and updates (Velopack) ----------
+
+    /// <summary>Velopack setup for Main, which then calls Run() first thing.</summary>
+    public static VelopackApp ConfigureInstallerEvents(VelopackApp app) =>
+        app
+            // A second launch (Start menu, --command) must not restart the running instance to install an update:
+            // Program installs a downloaded one only when it is the first instance (InstallPendingUpdate).
+            .SetAutoApplyOnStartup(false)
+            .OnBeforeUninstallFastCallback(_ => RemoveAutostartOf(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory))!));
+
+    public static IUpdater CreateUpdater() =>
+        (IUpdater?)VelopackUpdater.TryCreate() ?? new GitHubReleaseNotice("not installed");
+
+    public static bool InstallPendingUpdate(string[] args) =>
+        Updates.Current is VelopackUpdater v && v.InstallPendingAtStartup(args);
+
+    // Uninstall: "Start with Windows" would otherwise run a program that is gone at every logon.
+    static void RemoveAutostartOf(string installDir)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            if (key?.GetValue(RunValueName) is string cmd && cmd.Contains(installDir, StringComparison.OrdinalIgnoreCase))
+                key.DeleteValue(RunValueName, throwOnMissingValue: false);
+        }
+        catch { }
     }
 
     public static void OpenFolder(string path, Action<string>? log = null) =>

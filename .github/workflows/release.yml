@@ -1,5 +1,6 @@
-# Builds the portable Windows package (MirrorHub + scrcpy + UxPlay) and the Linux package
-# (MirrorHub + scrcpy; UxPlay comes from the distribution) and, for v* tags, publishes them as a release.
+# Builds the Windows packages (MirrorHub + scrcpy + UxPlay): installer, portable zip and update feed (Velopack),
+# and the Linux package (MirrorHub + scrcpy; UxPlay comes from the distribution); for v* tags, publishes them as a release.
+# The tag must match <Version> in MirrorHub.csproj: the installed copies update themselves to that version.
 name: Build & release
 
 on:
@@ -15,6 +16,7 @@ env:
   SCRCPY_SHA256: b12a2c4ee8be317422451fc7dcf8ee20a71b5ea7ef9ad73ddd825a25316227a5
   SCRCPY_LINUX_SHA256: 9f969d30cc574816077edecda65719c1c70b0aee1df1ba5fa00779ac07b8fd6e
   UXPLAY_COMMIT: b1be2bd26629f822fa1f6ebbdb0c3a2ed30aa62f   # UxPlay 1.74 (built-in mDNS, no Bonjour needed)
+  VELOPACK_CLI: 1.2.161   # vpk; keep it equal to the Velopack package in MirrorHub.csproj (not VPK_*: vpk reads those as options)
 
 jobs:
   uxplay:
@@ -24,7 +26,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: msys2/setup-msys2@v2
         with:
@@ -71,27 +73,34 @@ jobs:
           if ! grep -q "Initialized server socket" smoke.log; then echo "UxPlay did not start"; exit 1; fi
           if grep -q "no element" smoke.log; then echo "Missing GStreamer element in bundle"; exit 1; fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: uxplay
           path: dist/uxplay
 
   app:
-    name: Build MirrorHub for Windows and package
+    name: Build MirrorHub for Windows and package (installer, portable, updates)
     runs-on: windows-latest
     needs: uxplay
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish (self-contained, single file)
-        run: >-
-          dotnet publish MirrorHub.csproj -c Release -f net8.0-windows -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
-          -o dist/MirrorHub
+      - name: Version (from MirrorHub.csproj; a tag must match it)
+        shell: pwsh
+        run: |
+          $v = (Select-Xml -Path MirrorHub.csproj -XPath '//Version').Node.InnerText
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
+            throw "Tag $env:GITHUB_REF_NAME does not match <Version>$v</Version> in MirrorHub.csproj"
+          }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      # A folder of files, not a single file: an update then downloads only the files that changed.
+      - name: Publish (self-contained)
+        run: dotnet publish MirrorHub.csproj -c Release -f net8.0-windows -r win-x64 --self-contained -o dist/MirrorHub
 
       - name: Add scrcpy (checksum verified)
         shell: pwsh
@@ -103,7 +112,7 @@ jobs:
           New-Item -ItemType Directory -Force dist/MirrorHub/tools | Out-Null
           Move-Item "scrcpy-x/scrcpy-win64-$env:SCRCPY_VERSION" dist/MirrorHub/tools/scrcpy
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: uxplay
           path: dist/MirrorHub/tools/uxplay
@@ -115,25 +124,42 @@ jobs:
           Copy-Item packaging/THIRD-PARTY-NOTICES.md dist/MirrorHub/
           Copy-Item packaging/README-release.txt dist/MirrorHub/README.txt
 
-      - name: Zip
+      # Velopack: MirrorHub-win-Setup.exe (installs to %LocalAppData%\MirrorHub, no admin), MirrorHub-win-Portable.zip,
+      # and the update feed (releases.win.json + full/delta .nupkg) that the installed and portable copies read.
+      - name: Installer, portable zip and update feed (Velopack)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $name = if ($env:GITHUB_REF_TYPE -eq 'tag') { "MirrorHub-$env:GITHUB_REF_NAME-win-x64" } else { "MirrorHub-dev-win-x64" }
-          Compress-Archive -Path dist/MirrorHub -DestinationPath "$name.zip"
-          "ZIP=$name.zip" >> $env:GITHUB_ENV
+          dotnet tool install --global vpk --version $env:VELOPACK_CLI
+          $repo = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          # The previous release's package, so vpk can make a delta (only the changed files) for the update.
+          # (With no earlier Velopack release it finds nothing and still exits with 0.)
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            vpk download github --repoUrl $repo --token $env:GH_TOKEN -o releases
+            if ($LASTEXITCODE -ne 0) { throw "vpk download failed" }
+          }
+          vpk pack -u MirrorHub -v $env:VERSION -r win-x64 -p dist/MirrorHub -e MirrorHub.exe `
+            --packTitle MirrorHub --packAuthors MaRCoilBRaZ -i app.ico -o releases
+          if ($LASTEXITCODE -ne 0) { throw "vpk pack failed" }
+          # Only this version's files (listed in assets.win.json) and the feed; not the previous package.
+          New-Item -ItemType Directory upload | Out-Null
+          (Get-Content releases/assets.win.json -Raw | ConvertFrom-Json) | ForEach-Object { Copy-Item "releases/$($_.RelativeFileName)" upload/ }
+          Copy-Item releases/releases.win.json upload/
+          Get-ChildItem upload | Format-Table Name, Length
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MirrorHub-win-x64
-          path: ${{ env.ZIP }}
+          path: upload/
 
   linux:
     name: Build MirrorHub for Linux and package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
@@ -181,7 +207,7 @@ jobs:
           tar -czf "$name.tar.gz" -C dist MirrorHub
           echo "TARBALL=$name.tar.gz" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MirrorHub-linux-x64
           path: ${{ env.TARBALL }}
@@ -192,15 +218,17 @@ jobs:
     runs-on: ubuntu-latest
     needs: [app, linux]
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
         with:
           pattern: MirrorHub-*
           path: packages
           merge-multiple: true
 
-      - uses: softprops/action-gh-release@v2
+      # The update feed must sit in the same release as its packages: everything goes up together.
+      - uses: softprops/action-gh-release@v3
         with:
-          files: |
-            packages/*.zip
-            packages/*.tar.gz
+          files: packages/*
+          body_path: packaging/release-notes.md
           generate_release_notes: true

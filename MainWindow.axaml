@@ -14,6 +14,22 @@
                            Margin="22,6,12,22"/>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="18,12,12,4" Spacing="8">
+                    <!-- New version downloaded (installs on restart) or available (download page) -->
+                    <Border x:Name="UpdateCard" IsVisible="False" Margin="0,0,0,4"
+                            Background="{DynamicResource BgSheetBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1" CornerRadius="8" Padding="12,10">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource StatusActiveBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="UpdateCardTitle" Text="Update ready" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="UpdateCardText" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                            <Button x:Name="UpdateCardBtn" Classes="DialogPrimary" Content="Restart to update"
+                                    HorizontalAlignment="Stretch" Click="UpdateAction_Click"/>
+                        </StackPanel>
+                    </Border>
                     <Grid ColumnDefinitions="*,Auto">
                     <Button Grid.Column="1" x:Name="ThemeToggleBtn" Classes="Secondary" Click="ToggleTheme_Click"
                             Width="36" Padding="0" Margin="8,0,0,0" VerticalAlignment="Stretch">
@@ -624,6 +640,25 @@
 
                             <Border Classes="Card">
                                 <StackPanel Spacing="6">
+                                    <TextBlock Text="Updates" Classes="SectionTitle"/>
+                                    <TextBlock x:Name="UpdateVersionText" Foreground="{DynamicResource TextBodyBrush}"/>
+                                    <CheckBox Content="Check for updates automatically (when MirrorHub starts and once a day)"
+                                              IsChecked="{Binding CheckForUpdates}" Click="AutoUpdate_Click"/>
+                                    <WrapPanel>
+                                        <Button x:Name="UpdateActionBtn" Classes="DialogPrimary" IsVisible="False"
+                                                Click="UpdateAction_Click" Margin="0,0,8,6"/>
+                                        <Button x:Name="CheckUpdatesBtn" Content="Check for updates" Classes="Secondary"
+                                                Click="CheckUpdates_Click" Margin="0,0,8,6"/>
+                                        <Button Content="Release notes" Classes="Secondary" Click="ReleaseNotes_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="UpdateStatusText" IsVisible="False" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextBodyBrush}"/>
+                                    <TextBlock x:Name="UpdateHint" Classes="Hint"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="Card">
+                                <StackPanel Spacing="6">
                                     <TextBlock Text="Notification area" Classes="SectionTitle"/>
                                     <WrapPanel>
                                         <CheckBox x:Name="MinimizeToTrayCheck"
@@ -649,6 +684,7 @@
                                     <CheckBox Content="Mirroring interrupted or reconnecting" IsChecked="{Binding Notify.MirrorEvents}" Click="SaveSettings_Click"/>
                                     <CheckBox Content="iPhone / iPad connected or connection lost" IsChecked="{Binding Notify.AirPlayClient}" Click="SaveSettings_Click"/>
                                     <CheckBox Content="Screenshots and recordings saved" IsChecked="{Binding Notify.FileSaved}" Click="SaveSettings_Click"/>
+                                    <CheckBox Content="New MirrorHub version ready" IsChecked="{Binding Notify.UpdateReady}" Click="SaveSettings_Click"/>
                                 </StackPanel>
                             </Border>
 

@@ -36,15 +36,20 @@ MirrorHub is a desktop app for Windows and Linux that brings together two excell
 - Start with Windows / at login, start minimized, close to tray, single instance
 - Notifications you can turn on/off per event
 - **Customizable global keyboard shortcuts** (Windows); on Linux, bind `MirrorHub --command ...` in your desktop's keyboard settings (see below)
+- **Automatic updates** (Windows installer and portable zip): new versions download in the background, only the changed files when possible, and install with one click on **Restart to update** (or at the next start). On Linux MirrorHub tells you when a new version is out
 - **Copy log** button; the log is also saved to `%AppData%\MirrorHub\mirrorhub.log` (Linux: `~/.config/MirrorHub/mirrorhub.log`)
 - Leaves nothing running on exit: scrcpy, UxPlay and adb end together with MirrorHub (on Windows even if it is closed from Task Manager)
 
 ## Download
 
-Get the latest `MirrorHub-vX.Y.Z-win-x64.zip` from [Releases](../../releases), extract it anywhere and run `MirrorHub.exe`.
-Everything is included (scrcpy, adb, UxPlay, GStreamer): nothing to install. Windows 10/11 x64.
+**Windows 10/11 x64**, from the [latest release](../../releases/latest):
 
-> Windows SmartScreen may warn about an unrecognized app because the executable is not code-signed: click **More info → Run anyway**.
+- **[`MirrorHub-win-Setup.exe`](../../releases/latest/download/MirrorHub-win-Setup.exe)**: the installer (recommended). It needs no administrator rights: MirrorHub goes to `%LocalAppData%\MirrorHub`, with shortcuts in the Start menu and on the desktop, and can be removed from *Settings → Apps*.
+- **[`MirrorHub-win-Portable.zip`](../../releases/latest/download/MirrorHub-win-Portable.zip)**: the portable version. Extract it anywhere you can write to and run `MirrorHub.exe` from the extracted folder.
+
+Everything is included (scrcpy, adb, UxPlay, GStreamer). Both versions **update themselves**: MirrorHub checks the GitHub releases when it starts and once a day, downloads a new version in the background and installs it when you click **Restart to update** (or the next time it starts). Settings, and the firewall permission for the AirPlay receiver, are kept. The check can be turned off in *Settings → Updates*; it only asks GitHub for the list of releases.
+
+> Windows SmartScreen may warn about an unrecognized app because MirrorHub is not code-signed: click **More info → Run anyway**.
 
 **Linux** (x86-64, X11 or Wayland): get `MirrorHub-vX.Y.Z-linux-x64.tar.gz`, then
 
@@ -54,7 +59,8 @@ tar -xzf MirrorHub-vX.Y.Z-linux-x64.tar.gz
 ./MirrorHub/MirrorHub
 ```
 
-scrcpy and adb are included. For iPhone/iPad install UxPlay from your distribution, e.g. on Debian/Ubuntu:
+scrcpy and adb are included. The Linux package does not update itself: MirrorHub tells you when a new version is out (*Settings → Updates*).
+For iPhone/iPad install UxPlay from your distribution, e.g. on Debian/Ubuntu:
 `sudo apt install uxplay gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl avahi-daemon`
 (UxPlay 1.70+ for H.265, 1.73+ for recording).
 
@@ -116,6 +122,8 @@ cmake -B build -G Ninja && ninja -C build && cmake --install build --prefix /ucr
 
 `packaging/bundle-uxplay.sh` turns that build into a self-contained folder (exe, DLLs and only the GStreamer plugins UxPlay uses).
 The [release workflow](.github/workflows/release.yml) does all of this on every `v*` tag, builds the Linux package too (with a start-up smoke test) and publishes both.
+The Windows installer, portable zip and update feed are made with [Velopack](https://velopack.io) (`vpk pack`); the tag must match `<Version>` in `MirrorHub.csproj`.
+To try an update without GitHub, point a packaged copy at a local folder made by `vpk pack`: `set MIRRORHUB_UPDATE_SOURCE=C:\path\to\Releases`.
 
 ## Project layout
 
@@ -127,6 +135,7 @@ The [release workflow](.github/workflows/release.yml) does all of this on every 
 | `Scrcpy.cs`, `Adb.cs` | Android: scrcpy arguments, adb commands, app and camera listing |
 | `UxPlay.cs` | iPhone/iPad: UxPlay arguments and environment |
 | `WatchedProcess.cs` | Runs scrcpy/UxPlay with a watchdog (restart with exponential backoff) |
+| `Updates.cs`, `MainWindow.Updates.cs`, `Platform/Windows/VelopackUpdater.cs` | Update check on GitHub, download and "Restart to update" (Velopack on Windows, notice only on Linux) |
 | `Settings.cs` | Settings, device profiles, quality presets (`%AppData%\MirrorHub\settings.json`, Linux `~/.config/MirrorHub`) |
 | `packaging/` | UxPlay bundling script, Linux install script, release readmes, third-party notices |
 

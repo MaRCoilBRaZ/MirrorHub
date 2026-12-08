@@ -103,6 +103,7 @@ public partial class MainWindow : Window
         RegisterHotkeys();
         InitTray();
         UpdateTrayAvailabilityUi();
+        InitUpdates();
         _signalReg = Os.RegisterShutdownSignals(() => Dispatcher.UIThread.Post(ExitApp));
 
         try { Os.ApplyAutostart(_settings.StartWithWindows); }
@@ -304,13 +305,19 @@ public partial class MainWindow : Window
 
     string[]? _restartArgs;   // set by RestartApp: start a new instance with these once we have closed
 
-    /// <summary>Closes MirrorHub and opens it again, with the window and the AirPlay receiver as they are now.</summary>
-    void RestartApp()
+    /// <summary>Arguments that open MirrorHub again with the window and the AirPlay receiver as they are now.</summary>
+    string[] RestartArgs()
     {
         var args = new List<string> { Startup.RestartArg };
         if (IsVisible && WindowState != WindowState.Minimized) args.Add(Startup.ShowArg);
         if (AirRunning) args.Add(_airAudioOnly ? Startup.AirAudioArg : Startup.AirPlayArg);
-        _restartArgs = args.ToArray();
+        return args.ToArray();
+    }
+
+    /// <summary>Closes MirrorHub and opens it again, with the window and the AirPlay receiver as they are now.</summary>
+    void RestartApp()
+    {
+        _restartArgs = RestartArgs();
         Log("Restarting MirrorHub…");
         ExitApp();
     }
@@ -351,6 +358,7 @@ public partial class MainWindow : Window
         _cleanedUp = true;
         _exiting = true;
         _poll.Stop();
+        StopUpdates();
         _signalReg?.Dispose();
         _hotkeys.Clear();
         (_hotkeys as IDisposable)?.Dispose();
@@ -374,7 +382,12 @@ public partial class MainWindow : Window
 
     // ---------- helpers ----------
 
-    void Log(string msg) => Dispatcher.UIThread.Post(() =>
+    void Log(string msg) => WriteLog(msg, alert: true);
+
+    /// <summary>A log line that never lights the warning dot (e.g. a background update check while offline).</summary>
+    void LogQuiet(string msg) => WriteLog(msg, alert: false);
+
+    void WriteLog(string msg, bool alert) => Dispatcher.UIThread.Post(() =>
     {
         var line = $"{DateTime.Now:HH:mm:ss}  {msg}\n";
         var cur = LogBox.Text ?? "";
@@ -383,7 +396,7 @@ public partial class MainWindow : Window
         LogBox.Text = next;
         LogBox.CaretIndex = next.Length;
         LogFile.Append(line);
-        if (!LogDrawer.IsVisible && (msg.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+        if (alert && !LogDrawer.IsVisible && (msg.Contains("error", StringComparison.OrdinalIgnoreCase) ||
                                      msg.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
                                      msg.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
                                      msg.Contains("could not", StringComparison.OrdinalIgnoreCase)))

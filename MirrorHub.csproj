@@ -23,6 +23,8 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Compile Remove="Platform\Linux\**" />
+    <!-- Installer, portable zip and self-update from the GitHub releases (Windows only). -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">

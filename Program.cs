@@ -18,6 +18,12 @@ static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+#if WINDOWS
+        // Must come first, in Main itself (vpk checks it): the installer, an update or the uninstaller run
+        // MirrorHub for their events, which are handled here and end the process; a normal start goes on at once.
+        Os.ConfigureInstallerEvents(Velopack.VelopackApp.Build()).Run();
+#endif
+
         var commandArg = ParseCommandArg(args);
         using var instanceLock = Os.TryAcquireInstanceLock(Startup.HasArg(Startup.RestartArg));
 
@@ -25,6 +31,10 @@ static class Program
             return SendCommandToRunningInstance(commandArg ?? "show");
 
         if (string.Equals(commandArg, "exit", StringComparison.Ordinal))
+            return 0;
+
+        // An update downloaded earlier is installed now, then MirrorHub starts again with the same arguments.
+        if (Os.InstallPendingUpdate(args))
             return 0;
 
         PendingStartupCommand = commandArg;

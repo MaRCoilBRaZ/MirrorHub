@@ -27,4 +27,18 @@ static class LogFile
         }
         catch { _failed = true; }
     }
+
+    /// <summary>
+    /// Adds a line to the last session's log without starting a new one: for a process that ends at once
+    /// (an update installed at start), so the previous session is still kept as mirrorhub.old.log.
+    /// </summary>
+    public static void AppendToLastSession(string line)
+    {
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            File.AppendAllText(FilePath, line);
+        }
+        catch { }
+    }
 }

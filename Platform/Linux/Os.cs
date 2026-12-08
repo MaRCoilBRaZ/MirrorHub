@@ -61,6 +61,12 @@ static class Os
         File.WriteAllLines(desktopFile, lines);
     }
 
+    // ---------- updates: the tar.gz does not update itself, MirrorHub only says when a new version is out ----------
+
+    public static IUpdater CreateUpdater() => new GitHubReleaseNotice("Linux package");
+
+    public static bool InstallPendingUpdate(string[] args) => false;
+
     public static void OpenFolder(string path, Action<string>? log = null) => OpenWithXdg(path, log);
 
     public static void OpenFile(string path, Action<string>? log = null) => OpenWithXdg(path, log);

@@ -68,9 +68,15 @@ public partial class MainWindow
             new("Launch app…", () => { ShowFromTray(); StartApp_Click(this, new RoutedEventArgs()); }),
         };
 
+        var top = new List<TrayItem>
+        {
+            new("Open MirrorHub", ShowFromTray, Bold: true, Shortcut: HotkeyText(HotkeyActions.ToggleWindow)),
+        };
+        if (UpdateTrayItem() is { } update) top.Add(update);
+
         return
         [
-            new("Open MirrorHub", ShowFromTray, Bold: true, Shortcut: HotkeyText(HotkeyActions.ToggleWindow)),
+            .. top,
             TrayItem.Separator,
             new("Android mirroring", Shortcut: HotkeyText(HotkeyActions.ToggleMirror), Children: androidChildren),
             new("Android audio only (no video)", Shortcut: HotkeyText(HotkeyActions.ToggleAudioOnly), Children: audioChildren),

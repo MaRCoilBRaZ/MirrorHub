@@ -46,6 +46,7 @@ public sealed class NotifyOptions
     public bool MirrorEvents { get; set; } = true;     // connection lost / reconnecting / stopped
     public bool AirPlayClient { get; set; } = true;
     public bool FileSaved { get; set; } = true;
+    public bool UpdateReady { get; set; } = true;      // a new MirrorHub version is ready / available
 }
 
 public sealed class CameraOptions
@@ -95,6 +96,9 @@ public sealed class Settings
     public StartMinimizedMode MinimizedMode { get; set; } = StartMinimizedMode.AtLogon;
     public bool MinimizeToTray { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
+
+    // Updates: look for a new version on GitHub at start and once a day
+    public bool CheckForUpdates { get; set; } = true;
 
     // UI: light / dark theme
     public ThemeMode ThemeMode { get; set; } = ThemeMode.Dark;

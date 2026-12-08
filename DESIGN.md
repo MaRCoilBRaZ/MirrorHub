@@ -214,6 +214,7 @@ Depth is conveyed entirely through flat tonal layering and crisp 1px/2px borders
 
 ### Status & Notice Banners
 - Full-bordered alert boxes (`8px` radius, `12px 9px` padding): dark amber (`#2D2212` bg, `#92400E` border, `#FDE68A` text) for actionable Android notices and codec fallbacks; dark vermilion (`#34191B` bg, `#991B1B` border, `#FECACA` text) for AirPlay pre-flight failures with inline recovery buttons.
+- **Update card** (`UpdateCard`, bottom of the left rail above *Diagnostic log*): shown only when a new version is downloaded ("Update ready" → `Restart to update`) or available on Linux / non-installed builds ("Update available" → `Download…`). Neutral sheet surface (`BgSheetBrush`, `BorderSubtleBrush` `1px`, `8px` radius, `12px 10px` padding), a `7px` `StatusActiveBrush` dot, and one compact `Button.DialogPrimary`: positive news, so never the amber notice colors. It stays visible in every section and mirrors the action in *Settings → Updates* and the tray menu.
 
 ## Do's and Don'ts
 
