@@ -301,7 +301,8 @@ public partial class MainWindow : Window
         (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
     }
 
-    public void OnAppShutdown() => Cleanup();
+    /// <summary>The computer is shutting down or the user is signing out.</summary>
+    public void OnSessionEnding() => Cleanup(sessionEnding: true);
 
     string[]? _restartArgs;   // set by RestartApp: start a new instance with these once we have closed
 
@@ -352,7 +353,7 @@ public partial class MainWindow : Window
         (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Shutdown();
     }
 
-    void Cleanup()
+    void Cleanup(bool sessionEnding = false)
     {
         if (_cleanedUp) return;
         _cleanedUp = true;
@@ -366,7 +367,9 @@ public partial class MainWindow : Window
         foreach (var s in _sessions.Values.ToList()) s.Stop();
         StopAllAir();
         StopCamera();
-        Adb.StopBundledServer();
+        // A program started while Windows shuts down can fail with an error box that holds up the shutdown.
+        // Not needed there: the adb server MirrorHub started ends with it (Os.TrackChild).
+        if (!(sessionEnding && OperatingSystem.IsWindows())) Adb.StopBundledServer();
         Os.KillChildren();
         DisposeTray();
     }
@@ -514,7 +517,7 @@ public partial class MainWindow : Window
 
     async Task RefreshDevices()
     {
-        if (_refreshing) return;
+        if (_refreshing || Os.SessionEnding) return;
         _refreshing = true;
         try
         {

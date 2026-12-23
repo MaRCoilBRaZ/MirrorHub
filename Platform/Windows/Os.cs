@@ -105,6 +105,37 @@ static class Os
         return null;
     }
 
+    // ---------- Windows shutdown ----------
+
+    [DllImport("kernel32.dll")]
+    static extern uint GetErrorMode();
+
+    [DllImport("kernel32.dll")]
+    static extern uint SetErrorMode(uint mode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetProcessShutdownParameters(uint level, uint flags);
+
+    [DllImport("user32.dll")]
+    static extern int GetSystemMetrics(int index);
+
+    const uint SEM_FAILCRITICALERRORS = 0x1;
+    const uint FirstShutdownLevel = 0x3FF;   // top of the range for applications to close first (default 0x280)
+    const int SM_SHUTTINGDOWN = 0x2000;
+
+    /// <summary>Keeps MirrorHub and the tools it starts from holding up a Windows shutdown.</summary>
+    public static void PrepareForWindowsShutdown()
+    {
+        // adb runs every 2 seconds. Started while Windows shuts down it can fail with 0xc0000142, and the error box
+        // waits for an OK that nobody gives. Child processes inherit this mode: they just exit with the error code.
+        SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS);
+        // Close before the other applications, so that adb is no longer started while they are closing.
+        SetProcessShutdownParameters(FirstShutdownLevel, 0);
+    }
+
+    /// <summary>True while Windows is shutting down, restarting or signing out.</summary>
+    public static bool SessionEnding => GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
+
     // ---------- job object for child processes ----------
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]

@@ -22,6 +22,7 @@ static class Program
         // Must come first, in Main itself (vpk checks it): the installer, an update or the uninstaller run
         // MirrorHub for their events, which are handled here and end the process; a normal start goes on at once.
         Os.ConfigureInstallerEvents(Velopack.VelopackApp.Build()).Run();
+        Os.PrepareForWindowsShutdown();
 #endif
 
         var commandArg = ParseCommandArg(args);

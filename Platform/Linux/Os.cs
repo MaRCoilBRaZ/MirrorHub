@@ -154,6 +154,9 @@ static class Os
         }
     }
 
+    /// <summary>Only needed on Windows, where a program started during the shutdown can block it.</summary>
+    public static bool SessionEnding => false;
+
     public static void KillChildren()
     {
         List<Process> snapshot;

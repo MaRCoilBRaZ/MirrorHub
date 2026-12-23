@@ -73,7 +73,9 @@ static class Adb
         try
         {
             using var p = Process.Start(new ProcessStartInfo(Tools.Adb, "kill-server") { UseShellExecute = false, CreateNoWindow = true });
-            p?.WaitForExit(3000);
+            if (p == null) return;
+            Os.TrackChild(p);   // if it hangs, it still ends with MirrorHub
+            p.WaitForExit(3000);
         }
         catch { }
     }

@@ -21,7 +21,8 @@ public partial class App : Application
             if (window.ShowAtStartup())
                 desktop.MainWindow = window;
 
-            desktop.ShutdownRequested += (_, _) => window.OnAppShutdown();
+            // Raised only when the system ends the session (shutdown, restart, sign out): our own exit uses Shutdown().
+            desktop.ShutdownRequested += (_, _) => window.OnSessionEnding();
             Program.NotifyWindowReady(window);
         }
 
